@@ -13,6 +13,7 @@ import {
   Heart,
   LightbulbOff,
   Maximize2,
+  Minimize2,
   Pause,
   Play,
   RotateCcw,
@@ -21,6 +22,9 @@ import {
   Send,
   Server,
   Star,
+  Sun,
+  SunDim,
+  SunMedium,
   ThumbsUp,
   Volume2,
   VolumeX,
@@ -73,6 +77,51 @@ interface PlayerViewProps {
 
 type DetailTab = 'watch' | 'overview' | 'characters' | 'comments';
 const EPISODE_RANGE_SIZE = 25;
+const MIN_BRIGHTNESS = 0.25;
+const MAX_BRIGHTNESS = 1;
+const BRIGHTNESS_DEADZONE_PX = 10;
+
+interface FullscreenDocument extends Document {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+}
+
+interface FullscreenElement extends HTMLDivElement {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+}
+
+interface WebkitVideoElement extends HTMLVideoElement {
+  webkitEnterFullscreen?: () => void;
+  webkitDisplayingFullscreen?: boolean;
+}
+
+async function lockLandscapeOrientation(): Promise<void> {
+  if (typeof window === 'undefined' || !window.screen?.orientation) return;
+  const orientation = window.screen.orientation;
+  if (typeof orientation.lock !== 'function') return;
+  try {
+    await orientation.lock('landscape');
+  } catch {
+    // Orientation lock is only supported on compatible mobile devices/PWAs in fullscreen.
+  }
+}
+
+function unlockScreenOrientation(): void {
+  if (typeof window === 'undefined' || !window.screen?.orientation) return;
+  const orientation = window.screen.orientation;
+  if (typeof orientation.unlock !== 'function') return;
+  try {
+    orientation.unlock();
+  } catch {
+    // Ignore unsupported unlock calls on desktop browsers.
+  }
+}
+
+function getFullscreenElement(): Element | null {
+  if (typeof document === 'undefined') return null;
+  const doc = document as FullscreenDocument;
+  return doc.fullscreenElement || doc.webkitFullscreenElement || null;
+}
 
 function formatTime(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds));
@@ -121,6 +170,9 @@ export function PlayerView({
       : 0
   );
   const [isMuted, setIsMuted] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [brightness, setBrightness] = useState(1);
+  const [showBrightnessHud, setShowBrightnessHud] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const [autoNext, setAutoNext] = useState(true);
   const [lightsOff, setLightsOff] = useState(false);
@@ -134,6 +186,14 @@ export function PlayerView({
   const playerBoxRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const brightnessRef = useRef(1);
+  const hudHideTimerRef = useRef<number | null>(null);
+  const brightnessGestureRef = useRef<{
+    startX: number;
+    startY: number;
+    startBrightness: number;
+    locked: boolean;
+  } | null>(null);
 
   // Reset when switching anime or initial episode
   useEffect(() => {
@@ -293,15 +353,163 @@ export function PlayerView({
     if (epIdx >= 0) setEpRangeIndex(Math.floor(epIdx / EPISODE_RANGE_SIZE));
   };
 
-  const handleFullscreen = () => {
-    const el = playerBoxRef.current;
+  // Track fullscreen state and automatically lock/unlock screen orientation
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const active = Boolean(getFullscreenElement());
+      setIsFullscreen(active);
+      if (active) {
+        void lockLandscapeOrientation();
+      } else {
+        unlockScreenOrientation();
+      }
+    };
+
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    document.addEventListener('webkitfullscreenchange', syncFullscreen);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      document.removeEventListener('webkitfullscreenchange', syncFullscreen);
+      unlockScreenOrientation();
+    };
+  }, []);
+
+  const handleFullscreen = async () => {
+    const el = playerBoxRef.current as FullscreenElement | null;
     if (!el) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else {
-      el.requestFullscreen().catch(() => {});
+    const doc = document as FullscreenDocument;
+
+    if (getFullscreenElement()) {
+      try {
+        if (doc.exitFullscreen) {
+          await doc.exitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+      } catch {
+        // Ignore exit errors if browser already exited fullscreen.
+      }
+      unlockScreenOrientation();
+      setIsFullscreen(false);
+      return;
+    }
+
+    try {
+      if (el.requestFullscreen) {
+        await el.requestFullscreen();
+        await lockLandscapeOrientation();
+        setIsFullscreen(true);
+        return;
+      }
+      if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+        await lockLandscapeOrientation();
+        setIsFullscreen(true);
+        return;
+      }
+      // Fallback for iOS Safari where fullscreen is only exposed on <video>
+      const videoEl = videoRef.current as WebkitVideoElement | null;
+      if (videoEl && typeof videoEl.webkitEnterFullscreen === 'function') {
+        videoEl.webkitEnterFullscreen();
+        await lockLandscapeOrientation();
+      }
+    } catch {
+      onNotify('Fullscreen is blocked or unsupported on this device.');
     }
   };
+
+  // Vertical touch swipe gesture to adjust screen brightness inside the player
+  useEffect(() => {
+    const el = playerBoxRef.current;
+    if (!el || activeTab !== 'watch' || isEmbedFrame) return;
+
+    const clearHudTimer = () => {
+      if (hudHideTimerRef.current !== null) {
+        window.clearTimeout(hudHideTimerRef.current);
+        hudHideTimerRef.current = null;
+      }
+    };
+
+    const scheduleHudHide = () => {
+      clearHudTimer();
+      hudHideTimerRef.current = window.setTimeout(() => {
+        setShowBrightnessHud(false);
+        hudHideTimerRef.current = null;
+      }, 900);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        brightnessGestureRef.current = null;
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, a, input, select, textarea, [role="slider"]')) {
+        brightnessGestureRef.current = null;
+        return;
+      }
+      const touch = e.touches[0];
+      brightnessGestureRef.current = {
+        startX: touch.clientX,
+        startY: touch.clientY,
+        startBrightness: brightnessRef.current,
+        locked: false,
+      };
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const gesture = brightnessGestureRef.current;
+      if (!gesture || e.touches.length !== 1) return;
+
+      const touch = e.touches[0];
+      const dx = touch.clientX - gesture.startX;
+      const dy = touch.clientY - gesture.startY;
+
+      if (!gesture.locked) {
+        if (Math.abs(dy) < BRIGHTNESS_DEADZONE_PX && Math.abs(dx) < BRIGHTNESS_DEADZONE_PX) {
+          return;
+        }
+        if (Math.abs(dx) > Math.abs(dy)) {
+          brightnessGestureRef.current = null;
+          return;
+        }
+        gesture.locked = true;
+        clearHudTimer();
+        setShowBrightnessHud(true);
+      }
+
+      if (e.cancelable) e.preventDefault();
+
+      const travel = Math.max(160, el.clientHeight);
+      const delta = (-dy / travel) * (MAX_BRIGHTNESS - MIN_BRIGHTNESS);
+      const next = Math.min(
+        MAX_BRIGHTNESS,
+        Math.max(MIN_BRIGHTNESS, Math.round((gesture.startBrightness + delta) * 100) / 100)
+      );
+      brightnessRef.current = next;
+      setBrightness(next);
+    };
+
+    const onTouchEnd = () => {
+      if (brightnessGestureRef.current?.locked) {
+        scheduleHudHide();
+      }
+      brightnessGestureRef.current = null;
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+      clearHudTimer();
+    };
+  }, [activeTab, isEmbedFrame]);
 
   // Episode range tabs (1-25, 26-50, etc. for long-running shows)
   const episodeRanges = useMemo(() => {
@@ -546,7 +754,13 @@ export function PlayerView({
             <div className={lightsOff ? 'relative z-40' : ''}>
               <div
                 ref={playerBoxRef}
-                className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/[0.1] bg-black shadow-2xl"
+                className={`relative w-full overflow-hidden bg-black shadow-2xl ${
+                  !isEmbedFrame ? 'touch-pan-x select-none' : ''
+                } ${
+                  isFullscreen
+                    ? 'flex h-screen w-screen items-center justify-center rounded-none border-0'
+                    : 'aspect-video rounded-2xl border border-white/[0.1]'
+                }`}
               >
                 {isEmbedFrame ? (
                   <iframe
@@ -564,6 +778,7 @@ export function PlayerView({
                     ref={videoRef}
                     poster={currentEpisode?.thumbnail || anime.bannerImage}
                     className="h-full w-full object-contain bg-black"
+                    style={brightness !== 1 ? { filter: `brightness(${brightness})` } : undefined}
                     playsInline
                     controls={false}
                     onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
@@ -588,16 +803,21 @@ export function PlayerView({
                     }}
                   />
                 ) : (
-                  <MediaImage
-                    src={currentEpisode?.thumbnail || anime.bannerImage || anime.coverImage}
-                    alt={`${anime.title} Episode ${currentEpNum}`}
-                    fallbackTitle={anime.title}
-                    accentColor={anime.accentColor}
-                    loading="eager"
-                    className={`h-full w-full object-cover transition-transform duration-700 ${
-                      isPlaying ? 'animate-ambient-drift opacity-90' : 'opacity-80'
-                    }`}
-                  />
+                  <div
+                    className="h-full w-full"
+                    style={brightness !== 1 ? { filter: `brightness(${brightness})` } : undefined}
+                  >
+                    <MediaImage
+                      src={currentEpisode?.thumbnail || anime.bannerImage || anime.coverImage}
+                      alt={`${anime.title} Episode ${currentEpNum}`}
+                      fallbackTitle={anime.title}
+                      accentColor={anime.accentColor}
+                      loading="eager"
+                      className={`h-full w-full object-cover transition-transform duration-700 ${
+                        isPlaying ? 'animate-ambient-drift opacity-90' : 'opacity-80'
+                      }`}
+                    />
+                  </div>
                 )}
 
                 {/* Non-embed overlay chrome (iframes keep their native controls unobstructed) */}
@@ -610,10 +830,65 @@ export function PlayerView({
                       <span className="max-w-[68%] truncate rounded-lg bg-black/70 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
                         Ep {currentEpNum} · {currentEpisode?.title || `Episode ${currentEpNum}`}
                       </span>
-                      <span className="rounded-md bg-black/70 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white/90 backdrop-blur-sm">
-                        {getVideoSourceBadge(parsedSource.kind)} · S{activeServer}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {brightness !== 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              brightnessRef.current = 1;
+                              setBrightness(1);
+                              setShowBrightnessHud(true);
+                              if (hudHideTimerRef.current !== null) {
+                                window.clearTimeout(hudHideTimerRef.current);
+                              }
+                              hudHideTimerRef.current = window.setTimeout(() => {
+                                setShowBrightnessHud(false);
+                                hudHideTimerRef.current = null;
+                              }, 700);
+                            }}
+                            title="Tap to reset brightness to 100%"
+                            aria-label={`Brightness ${Math.round(brightness * 100)}%, tap to reset`}
+                            className="inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-bold text-amber-300 backdrop-blur-sm tabular-nums hover:bg-black/85"
+                          >
+                            <Sun className="h-3 w-3" />
+                            {Math.round(brightness * 100)}%
+                          </button>
+                        )}
+                        <span className="rounded-md bg-black/70 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white/90 backdrop-blur-sm">
+                          {getVideoSourceBadge(parsedSource.kind)} · S{activeServer}
+                        </span>
+                      </div>
                     </div>
+
+                    {/* Vertical Touch-Swipe Brightness HUD */}
+                    {showBrightnessHud && (
+                      <div
+                        className="pointer-events-none absolute left-4 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-2 rounded-2xl border border-white/15 bg-black/75 px-3 py-3.5 text-white shadow-2xl backdrop-blur-md"
+                        aria-live="polite"
+                      >
+                        {brightness < 0.5 ? (
+                          <SunDim className="h-4 w-4 text-amber-300" />
+                        ) : brightness < 0.85 ? (
+                          <SunMedium className="h-4 w-4 text-amber-300" />
+                        ) : (
+                          <Sun className="h-4 w-4 text-amber-300" />
+                        )}
+                        <div className="relative h-24 w-1.5 overflow-hidden rounded-full bg-white/20">
+                          <div
+                            className="absolute bottom-0 left-0 right-0 rounded-full bg-amber-400 transition-[height] duration-75"
+                            style={{
+                              height: `${Math.round(
+                                ((brightness - MIN_BRIGHTNESS) / (MAX_BRIGHTNESS - MIN_BRIGHTNESS)) *
+                                  100
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                        <span className="font-mono text-[11px] font-bold tabular-nums">
+                          {Math.round(brightness * 100)}%
+                        </span>
+                      </div>
+                    )}
 
                     {streamError && (
                       <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-xl border border-rose-500/40 bg-black/85 p-4 text-center text-xs text-rose-200 backdrop-blur-md">
@@ -717,6 +992,20 @@ export function PlayerView({
                             <Volume2 className="h-4 w-4" />
                           )}
                         </button>
+
+                        <button
+                          type="button"
+                          onClick={handleFullscreen}
+                          className="text-white/90 transition-colors hover:text-white"
+                          aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen (Landscape)'}
+                          title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen (Landscape)'}
+                        >
+                          {isFullscreen ? (
+                            <Minimize2 className="h-4 w-4" />
+                          ) : (
+                            <Maximize2 className="h-4 w-4" />
+                          )}
+                        </button>
                       </div>
                     </div>
                   </>
@@ -817,10 +1106,19 @@ export function PlayerView({
                   <button
                     type="button"
                     onClick={handleFullscreen}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#141726] dark:text-zinc-300 dark:hover:text-white"
-                    aria-label="Fullscreen"
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
+                      isFullscreen
+                        ? 'border-violet-500/60 bg-violet-500/15 text-violet-700 dark:bg-violet-500/20 dark:text-violet-200'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#141726] dark:text-zinc-300 dark:hover:text-white'
+                    }`}
+                    aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen (Landscape)'}
+                    title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen (Landscape)'}
                   >
-                    <Maximize2 className="h-3.5 w-3.5" />
+                    {isFullscreen ? (
+                      <Minimize2 className="h-3.5 w-3.5" />
+                    ) : (
+                      <Maximize2 className="h-3.5 w-3.5" />
+                    )}
                   </button>
                   <button
                     type="button"
