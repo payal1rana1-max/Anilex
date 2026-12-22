@@ -1,0 +1,6 @@
+{
+  "name": "AniLex",
+  "description": "Stream, track, and curate your anime watchlist with multi-audio discovery, episode progress tracking, airing schedules, and AniList auto-fill.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

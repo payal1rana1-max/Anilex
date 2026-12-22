@@ -1,0 +1,1457 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  CloudDownload,
+  Database,
+  Download,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Layers,
+  ListChecks,
+  Loader2,
+  Lock,
+  Plus,
+  RotateCcw,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Trash2,
+  Upload,
+  X,
+  Zap,
+} from 'lucide-react';
+import {
+  changeAdminPassword,
+  getAdminAuthStatus,
+  loginAdmin,
+  logoutAdmin,
+  setupAdminPassword,
+} from '../services/adminAuth';
+import { fetchFromAniList } from '../services/anilist';
+import { syncCatalogFromGoogleSheet } from '../services/sheetSync';
+import {
+  getVideoSourceBadge,
+  normalizeVideoUrl,
+  parseBulkEpisodes,
+  parseVideoSource,
+} from '../utils/videoSource';
+import {
+  ALL_AUDIO_TRACKS,
+  type AniLexBackupPayload,
+  type Anime,
+  type AudioTrack,
+  type BrandSettings,
+  type Episode,
+} from '../types/anime';
+
+interface AdminStudioModalProps {
+  open: boolean;
+  onClose: () => void;
+  authToken: string | null;
+  onAuthTokenChange: (token: string | null) => void;
+  catalog: Anime[];
+  brand: BrandSettings;
+  onAddAnime: (anime: Anime) => void;
+  onDeleteAnime: (animeId: string) => void;
+  onAddEpisode: (animeId: string, episode: Episode) => void;
+  onAddEpisodesBulk: (animeId: string, episodes: Episode[]) => void;
+  onDeleteEpisode: (animeId: string, episodeId: string) => void;
+  onToggleFeatured: (animeId: string) => void;
+  onReplaceCatalog: (catalog: Anime[]) => void;
+  onExportBackup: () => AniLexBackupPayload;
+  onImportBackup: (payload: AniLexBackupPayload) => void;
+  onResetAll: () => void;
+  onUpdateBrand: (patch: Partial<BrandSettings>) => void;
+  onNotify: (message: string) => void;
+}
+
+type AdminTab = 'autofill' | 'episodes' | 'backup' | 'brand';
+
+const ACCENT_PRESETS = [
+  { name: 'Sakura', hex: '#ff2e63', soft: 'rgba(255, 46, 99, 0.14)' },
+  { name: 'Violet', hex: '#8b5cf6', soft: 'rgba(139, 92, 246, 0.14)' },
+  { name: 'Sky', hex: '#0ea5e9', soft: 'rgba(14, 165, 233, 0.14)' },
+  { name: 'Emerald', hex: '#10b981', soft: 'rgba(16, 185, 129, 0.14)' },
+  { name: 'Gold', hex: '#f59e0b', soft: 'rgba(245, 158, 11, 0.14)' },
+];
+
+export function AdminStudioModal({
+  open,
+  onClose,
+  authToken,
+  onAuthTokenChange,
+  catalog,
+  brand,
+  onAddAnime,
+  onDeleteAnime,
+  onAddEpisode,
+  onAddEpisodesBulk,
+  onDeleteEpisode,
+  onToggleFeatured,
+  onReplaceCatalog,
+  onExportBackup,
+  onImportBackup,
+  onResetAll,
+  onUpdateBrand,
+  onNotify,
+}: AdminStudioModalProps) {
+  const [tab, setTab] = useState<AdminTab>('autofill');
+
+  // Auth gate state
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authSource, setAuthSource] = useState<'env' | 'setup' | 'none'>('none');
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [authPassword, setAuthPassword] = useState('');
+  const [authConfirm, setAuthConfirm] = useState('');
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [authError, setAuthError] = useState('');
+
+  // Change password state (inside Brand & Telegram tab)
+  const [currentPw, setCurrentPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [confirmNewPw, setConfirmNewPw] = useState('');
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwError, setPwError] = useState('');
+  const [pwSuccess, setPwSuccess] = useState('');
+
+  // Auto-fill & Add form state
+  const [anilistQuery, setAnilistQuery] = useState('');
+  const [fetching, setFetching] = useState(false);
+  const [fetchError, setFetchError] = useState('');
+  const [fetchedDraft, setFetchedDraft] = useState<Anime | null>(null);
+
+  const [title, setTitle] = useState('');
+  const [studio, setStudio] = useState('Studio TBA');
+  const [synopsis, setSynopsis] = useState('');
+  const [coverImage, setCoverImage] = useState('');
+  const [bannerImage, setBannerImage] = useState('');
+  const [score, setScore] = useState('8.6');
+  const [year, setYear] = useState('2026');
+  const [totalEpisodes, setTotalEpisodes] = useState('12');
+  const [audioTracks, setAudioTracks] = useState<AudioTrack[]>(['Hindi Dub', 'Eng Sub']);
+
+  // Episodes tab state
+  const [selectedAnimeId, setSelectedAnimeId] = useState(catalog[0]?.id || '');
+  const [epMode, setEpMode] = useState<'single' | 'bulk'>('single');
+  const [newEpTitle, setNewEpTitle] = useState('');
+  const [newEpDuration, setNewEpDuration] = useState('24');
+  const [newEpUrl, setNewEpUrl] = useState('');
+  const [newEpServer2, setNewEpServer2] = useState('');
+  const [newEpAudio, setNewEpAudio] = useState<AudioTrack>(brand.defaultAudio || 'Hindi Dub');
+  const [bulkText, setBulkText] = useState('');
+  const [bulkError, setBulkError] = useState('');
+
+  // Backup + Google Sheet CSV Sync state
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [backupError, setBackupError] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [sheetUrl, setSheetUrl] = useState(brand.sheetCsvUrl || '');
+  const [sheetSyncing, setSheetSyncing] = useState(false);
+  const [sheetMessage, setSheetMessage] = useState('');
+  const [sheetError, setSheetError] = useState('');
+
+  useEffect(() => {
+    setSheetUrl(brand.sheetCsvUrl || '');
+  }, [brand.sheetCsvUrl]);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    setAuthChecking(true);
+    setAuthError('');
+    setPwError('');
+    setPwSuccess('');
+
+    getAdminAuthStatus(authToken)
+      .then((status) => {
+        if (cancelled) return;
+        setAuthSource(status.source);
+        setIsUnlocked(status.authenticated);
+        if (!status.authenticated && authToken) {
+          onAuthTokenChange(null);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setIsUnlocked(false);
+        setAuthError(
+          err instanceof Error ? err.message : 'Unable to reach admin security service.'
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setAuthChecking(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, authToken, onAuthTokenChange]);
+
+  const handleUnlockSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    if (!authPassword) {
+      setAuthError('Please enter your admin password.');
+      return;
+    }
+    setAuthSubmitting(true);
+    try {
+      const session = await loginAdmin(authPassword);
+      onAuthTokenChange(session.token);
+      setAuthSource(session.source);
+      setIsUnlocked(true);
+      setAuthPassword('');
+      onNotify('Admin Studio unlocked');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Incorrect admin password.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleSetupSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    if (authPassword.length < 6) {
+      setAuthError('Choose a password with at least 6 characters.');
+      return;
+    }
+    if (authPassword !== authConfirm) {
+      setAuthError('Passwords do not match.');
+      return;
+    }
+    setAuthSubmitting(true);
+    try {
+      const session = await setupAdminPassword(authPassword);
+      onAuthTokenChange(session.token);
+      setAuthSource(session.source);
+      setIsUnlocked(true);
+      setAuthPassword('');
+      setAuthConfirm('');
+      onNotify('Admin password saved and studio unlocked');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Failed to set admin password.');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
+  const handleLock = async () => {
+    await logoutAdmin(authToken);
+    onAuthTokenChange(null);
+    setIsUnlocked(false);
+    setAuthPassword('');
+    setAuthConfirm('');
+    setAuthError('');
+    onNotify('Admin Studio locked');
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwError('');
+    setPwSuccess('');
+    if (!authToken) {
+      setPwError('Session expired. Please unlock again.');
+      return;
+    }
+    if (newPw.length < 6) {
+      setPwError('New password must be at least 6 characters.');
+      return;
+    }
+    if (newPw !== confirmNewPw) {
+      setPwError('New passwords do not match.');
+      return;
+    }
+    setPwSaving(true);
+    try {
+      await changeAdminPassword(authToken, currentPw, newPw);
+      setCurrentPw('');
+      setNewPw('');
+      setConfirmNewPw('');
+      setPwSuccess('Admin password updated.');
+      onNotify('Admin password updated');
+    } catch (err) {
+      setPwError(err instanceof Error ? err.message : 'Failed to update password.');
+    } finally {
+      setPwSaving(false);
+    }
+  };
+
+  if (!open) return null;
+
+  const toggleTrack = (track: AudioTrack) => {
+    setAudioTracks((prev) =>
+      prev.includes(track) ? prev.filter((t) => t !== track) : [...prev, track]
+    );
+  };
+
+  const handleAutoFill = async () => {
+    setFetchError('');
+    if (!anilistQuery.trim()) {
+      setFetchError('Enter an anime name (e.g. Black Clover, Jujutsu Kaisen, One Piece).');
+      return;
+    }
+    setFetching(true);
+    try {
+      const anime = await fetchFromAniList(anilistQuery);
+      setFetchedDraft(anime);
+      setTitle(anime.title);
+      setStudio(anime.studio);
+      setSynopsis(anime.synopsis);
+      setCoverImage(anime.coverImage);
+      setBannerImage(anime.bannerImage);
+      setScore(String(anime.score));
+      setYear(String(anime.year));
+      setTotalEpisodes(String(anime.totalEpisodes));
+      setAudioTracks(anime.audioTracks);
+      onNotify(`Fetched "${anime.title}" from AniList`);
+    } catch (err) {
+      setFetchError(err instanceof Error ? err.message : 'Failed to fetch from AniList.');
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  const handleAddAnimeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) {
+      setFetchError('Title is required.');
+      return;
+    }
+    const epCount = Math.max(1, parseInt(totalEpisodes, 10) || 12);
+    const chosenTracks = audioTracks.length > 0 ? audioTracks : (['Eng Sub'] as AudioTrack[]);
+
+    const newAnime: Anime =
+      fetchedDraft && fetchedDraft.title === title.trim()
+        ? {
+            ...fetchedDraft,
+            studio: studio.trim() || fetchedDraft.studio,
+            synopsis: synopsis.trim() || fetchedDraft.synopsis,
+            coverImage: coverImage.trim() || fetchedDraft.coverImage,
+            bannerImage: bannerImage.trim() || fetchedDraft.bannerImage,
+            score: Number(score) || fetchedDraft.score,
+            year: Number(year) || fetchedDraft.year,
+            totalEpisodes: epCount,
+            audioTracks: chosenTracks,
+            rank: 1,
+          }
+        : {
+            id: `custom-${Date.now()}`,
+            title: title.trim(),
+            studio: studio.trim() || 'Studio TBA',
+            synopsis: synopsis.trim() || 'Added via Admin Studio.',
+            coverImage: coverImage.trim(),
+            bannerImage: bannerImage.trim() || coverImage.trim(),
+            score: Math.min(10, Math.max(0, Number(score) || 8.0)),
+            popularity: 50000,
+            rank: catalog.length + 1,
+            format: epCount === 1 ? 'MOVIE' : 'TV',
+            status: 'Ongoing',
+            year: Number(year) || 2026,
+            totalEpisodes: epCount,
+            durationMinutes: epCount === 1 ? 110 : 24,
+            genres: ['Action', 'Adventure'],
+            audioTracks: chosenTracks,
+            episodes: Array.from({ length: Math.min(epCount, 24) }, (_, idx) => ({
+              id: `custom-ep-${Date.now()}-${idx + 1}`,
+              number: idx + 1,
+              title: `Episode ${idx + 1}`,
+              durationMinutes: 24,
+              thumbnail: bannerImage.trim() || coverImage.trim(),
+            })),
+            characters: [],
+            relations: [],
+          };
+
+    onAddAnime(newAnime);
+    onNotify(`Added "${newAnime.title}" to catalog`);
+    setFetchedDraft(null);
+    setAnilistQuery('');
+    setTitle('');
+    setStudio('Studio TBA');
+    setSynopsis('');
+    setCoverImage('');
+    setBannerImage('');
+    setScore('8.6');
+    setYear('2026');
+    setTotalEpisodes('12');
+    setFetchError('');
+  };
+
+  const selectedAnime =
+    catalog.find((a) => a.id === selectedAnimeId) || catalog[0];
+
+  const handleAddEpisode = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedAnime) return;
+    const nextNum =
+      selectedAnime.episodes.length > 0
+        ? Math.max(...selectedAnime.episodes.map((ep) => ep.number)) + 1
+        : 1;
+    const normalizedMain = newEpUrl.trim() ? normalizeVideoUrl(newEpUrl) : '';
+    const normalizedS2 = newEpServer2.trim() ? normalizeVideoUrl(newEpServer2) : '';
+
+    onAddEpisode(selectedAnime.id, {
+      id: `${selectedAnime.id}-ep-${Date.now()}`,
+      number: nextNum,
+      title: newEpTitle.trim() || `Episode ${nextNum}`,
+      durationMinutes: Math.max(1, parseInt(newEpDuration, 10) || 24),
+      videoUrl: normalizedMain || undefined,
+      server2Url: normalizedS2 || undefined,
+      audioTracks: [newEpAudio],
+      thumbnail: selectedAnime.bannerImage || selectedAnime.coverImage,
+    });
+    setNewEpTitle('');
+    setNewEpUrl('');
+    setNewEpServer2('');
+    const driveConverted =
+      newEpUrl.includes('drive.google.com') && normalizedMain.includes('/preview');
+    onNotify(
+      driveConverted
+        ? `Added Ep ${nextNum} (Drive link converted to /preview)`
+        : `Added Ep ${nextNum} to ${selectedAnime.title}`
+    );
+  };
+
+  const handleBulkSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setBulkError('');
+    if (!selectedAnime) return;
+    if (!bulkText.trim()) {
+      setBulkError('Paste at least one episode link line.');
+      return;
+    }
+    const startNumber =
+      selectedAnime.episodes.length > 0
+        ? Math.max(...selectedAnime.episodes.map((ep) => ep.number)) + 1
+        : 1;
+    const { episodes, skipped } = parseBulkEpisodes(bulkText, {
+      startNumber,
+      defaultDurationMinutes: selectedAnime.durationMinutes || 24,
+      audioTrack: newEpAudio,
+      thumbnail: selectedAnime.bannerImage || selectedAnime.coverImage,
+      animeId: selectedAnime.id,
+    });
+
+    if (episodes.length === 0) {
+      setBulkError('No valid https:// links found. Use: Ep 1 | https://...');
+      return;
+    }
+
+    onAddEpisodesBulk(selectedAnime.id, episodes);
+    setBulkText('');
+    onNotify(
+      `Imported ${episodes.length} ${newEpAudio} ep(s)${skipped ? ` (${skipped} skipped)` : ''}`
+    );
+  };
+
+  const handleSheetSync = async () => {
+    setSheetError('');
+    setSheetMessage('');
+    setSheetSyncing(true);
+    try {
+      const result = await syncCatalogFromGoogleSheet(sheetUrl, catalog);
+      onReplaceCatalog(result.catalog);
+      onUpdateBrand({ sheetCsvUrl: sheetUrl.trim() });
+      const msg = `Synced! ${result.addedAnime} new anime, ${result.updatedEpisodes} episode links updated.`;
+      setSheetMessage(msg);
+      onNotify(msg);
+    } catch (err) {
+      setSheetError(err instanceof Error ? err.message : 'Google Sheet sync failed.');
+    } finally {
+      setSheetSyncing(false);
+    }
+  };
+
+  const handleExportDownload = () => {
+    const data = onExportBackup();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `anilex-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotify('Backup exported as JSON');
+  };
+
+  const handleImportFile = (file?: File) => {
+    if (!file) return;
+    setBackupError('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as AniLexBackupPayload;
+        onImportBackup(parsed);
+        onNotify(`Restored ${parsed.catalog.length} anime from backup`);
+      } catch (err) {
+        setBackupError(err instanceof Error ? err.message : 'Invalid JSON backup file.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-md dark:bg-black/80 sm:p-4">
+      <div
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/[0.09] dark:bg-[#0d0f1a]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="admin-studio-title"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-white/[0.08] sm:px-6">
+          <div className="flex items-center gap-3">
+            <span
+              className="flex h-10 w-10 items-center justify-center rounded-xl"
+              style={{ backgroundColor: `${brand.accentHex}24`, color: brand.accentHex }}
+            >
+              <Settings className="h-5 w-5" />
+            </span>
+            <div>
+              <h2
+                id="admin-studio-title"
+                className="font-display text-base font-bold text-slate-900 dark:text-white"
+              >
+                Mobile Admin Studio
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
+                AniList auto-fill, bulk episodes, Sheet sync &amp; brand controls
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {isUnlocked && (
+              <button
+                type="button"
+                onClick={handleLock}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-[#141726] dark:text-zinc-300 dark:hover:border-white/25 dark:hover:text-white"
+                aria-label="Lock Admin Studio"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                Lock
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+              aria-label="Close Admin Studio"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Password Gate */}
+        {authChecking ? (
+          <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
+            <Loader2 className="h-6 w-6 animate-spin text-slate-400 dark:text-zinc-400" />
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              Checking Admin Studio security status...
+            </p>
+          </div>
+        ) : !isUnlocked ? (
+          <div className="px-6 py-10">
+            <div className="mx-auto max-w-sm">
+              <div className="flex flex-col items-center text-center">
+                <span
+                  className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 dark:border-white/10"
+                  style={{ backgroundColor: `${brand.accentHex}20`, color: brand.accentHex }}
+                >
+                  {authSource === 'none' ? (
+                    <KeyRound className="h-5 w-5" />
+                  ) : (
+                    <Lock className="h-5 w-5" />
+                  )}
+                </span>
+                <h3 className="mt-4 font-display text-lg font-bold text-slate-900 dark:text-white">
+                  {authSource === 'none' ? 'Set Admin Password' : 'Admin Studio Locked'}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+                  {authSource === 'none'
+                    ? 'Create a password (6+ characters) to protect catalog edits, episode management, and backups.'
+                    : 'Enter your admin password to manage catalog entries, episodes, and brand settings.'}
+                </p>
+              </div>
+
+              <form
+                onSubmit={authSource === 'none' ? handleSetupSubmit : handleUnlockSubmit}
+                className="mt-6 space-y-3.5"
+              >
+                <div>
+                  <label
+                    htmlFor="admin-auth-password"
+                    className="text-xs font-medium text-slate-600 dark:text-zinc-400"
+                  >
+                    {authSource === 'none' ? 'New Admin Password' : 'Password'}
+                  </label>
+                  <div className="relative mt-1.5">
+                    <input
+                      id="admin-auth-password"
+                      type={showAuthPassword ? 'text' : 'password'}
+                      autoFocus
+                      autoComplete={authSource === 'none' ? 'new-password' : 'current-password'}
+                      value={authPassword}
+                      onChange={(e) => setAuthPassword(e.target.value)}
+                      placeholder={
+                        authSource === 'none' ? 'At least 6 characters' : 'Enter password'
+                      }
+                      className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-3.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none dark:border-white/15 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/35"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowAuthPassword((v) => !v)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200"
+                      aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showAuthPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {authSource === 'none' && (
+                  <div>
+                    <label
+                      htmlFor="admin-auth-confirm"
+                      className="text-xs font-medium text-slate-600 dark:text-zinc-400"
+                    >
+                      Confirm Password
+                    </label>
+                    <input
+                      id="admin-auth-confirm"
+                      type={showAuthPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={authConfirm}
+                      onChange={(e) => setAuthConfirm(e.target.value)}
+                      placeholder="Re-enter password"
+                      className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none dark:border-white/15 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/35"
+                    />
+                  </div>
+                )}
+
+                {authError && (
+                  <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                    {authError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={authSubmitting}
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-xs font-semibold text-white shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
+                  style={{ backgroundColor: brand.accentHex }}
+                >
+                  {authSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Verifying...
+                    </>
+                  ) : authSource === 'none' ? (
+                    <>
+                      <ShieldCheck className="h-4 w-4" />
+                      Set Password &amp; Unlock
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="h-4 w-4" />
+                      Unlock Studio
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {authSource === 'none' && (
+                <p className="mt-4 text-center text-[11px] leading-relaxed text-slate-500 dark:text-zinc-500">
+                  Tip: For a persistent passcode across restarts, set{' '}
+                  <span className="font-mono text-slate-700 dark:text-zinc-300">ADMIN_PASSCODE</span>{' '}
+                  in Settings → Secrets.
+                </p>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Tab Strip */}
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto border-b border-slate-200 px-5 py-3 dark:border-white/[0.08] sm:px-6">
+              {(
+                [
+                  { id: 'autofill', label: 'Add / Auto-Fill', Icon: Sparkles },
+                  { id: 'episodes', label: 'Episodes & Bulk', Icon: ListChecks },
+                  { id: 'backup', label: 'Sheet & Backup', Icon: Database },
+                  { id: 'brand', label: 'Brand & Hero', Icon: Settings },
+                ] as const
+              ).map(({ id, label, Icon }) => {
+                const active = tab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setTab(id)}
+                    className={`inline-flex whitespace-nowrap shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                      active
+                        ? 'border-transparent text-white shadow-sm'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-white/[0.08] dark:bg-[#141726] dark:text-zinc-300 dark:hover:border-white/20 dark:hover:text-white'
+                    }`}
+                    style={active ? { backgroundColor: brand.accentHex } : undefined}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+              {tab === 'autofill' && (
+                <form onSubmit={handleAddAnimeSubmit} className="space-y-4">
+                  {/* Highlighted AniList Auto-Fill Card */}
+                  <div className="rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-4 dark:border-violet-500/40 dark:from-violet-950/50 dark:to-[#111425]">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                      1-Tap Auto-Fill from AniList Public GraphQL API
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-slate-600 dark:text-zinc-400">
+                      Fetch real posters, banners, synopsis, studio, score, genres, episodes &amp; voice actors instantly.
+                    </p>
+
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="text"
+                        value={anilistQuery}
+                        onChange={(e) => setAnilistQuery(e.target.value)}
+                        placeholder="Type anime name (e.g. Black Clover, Jujutsu Kaisen)..."
+                        className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none dark:border-white/15 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-violet-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAutoFill}
+                        disabled={fetching}
+                        className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-violet-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-violet-500 disabled:opacity-60"
+                      >
+                        {fetching ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            Fetching...
+                          </>
+                        ) : (
+                          <>
+                            <Zap className="h-3.5 w-3.5" />
+                            Auto-Fill Anime Data
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    {fetchError && (
+                      <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{fetchError}</p>
+                    )}
+                  </div>
+
+                  {/* Manual / Prefilled Fields */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        Title *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="Anime title"
+                        className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        Studio
+                      </label>
+                      <input
+                        type="text"
+                        value={studio}
+                        onChange={(e) => setStudio(e.target.value)}
+                        placeholder="Studio TBA"
+                        className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:focus:border-white/30"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                      Synopsis
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={synopsis}
+                      onChange={(e) => setSynopsis(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/30"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        Poster URL
+                      </label>
+                      <input
+                        type="url"
+                        value={coverImage}
+                        onChange={(e) => setCoverImage(e.target.value)}
+                        placeholder="https://..."
+                        className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        Wide Banner URL
+                      </label>
+                      <input
+                        type="url"
+                        value={bannerImage}
+                        onChange={(e) => setBannerImage(e.target.value)}
+                        placeholder="https://..."
+                        className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/30"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        Score
+                      </label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        max="10"
+                        value={score}
+                        onChange={(e) => setScore(e.target.value)}
+                        className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 tabular-nums focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:focus:border-white/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        Year
+                      </label>
+                      <input
+                        type="number"
+                        value={year}
+                        onChange={(e) => setYear(e.target.value)}
+                        className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 tabular-nums focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:focus:border-white/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        Episodes
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        value={totalEpisodes}
+                        onChange={(e) => setTotalEpisodes(e.target.value)}
+                        className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 tabular-nums focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:focus:border-white/30"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                      Audio Tracks
+                    </label>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {ALL_AUDIO_TRACKS.map((track) => {
+                        const active = audioTracks.includes(track);
+                        return (
+                          <button
+                            key={track}
+                            type="button"
+                            onClick={() => toggleTrack(track)}
+                            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                              active
+                                ? 'text-slate-900 dark:text-white'
+                                : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-white/10 dark:bg-[#06070d] dark:text-zinc-400 dark:hover:text-white'
+                            }`}
+                            style={
+                              active
+                                ? {
+                                    borderColor: brand.accentHex,
+                                    backgroundColor: `${brand.accentHex}22`,
+                                  }
+                                : undefined
+                            }
+                          >
+                            {track}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end pt-2">
+                    <button
+                      type="submit"
+                      className="inline-flex h-10 items-center gap-2 rounded-xl px-5 text-xs font-semibold text-white shadow-lg transition-transform active:scale-[0.98]"
+                      style={{ backgroundColor: brand.accentHex }}
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add Anime to Catalog
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {tab === 'episodes' && (
+                <div className="space-y-4">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <select
+                      value={selectedAnime?.id || ''}
+                      onChange={(e) => setSelectedAnimeId(e.target.value)}
+                      className="h-10 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-900 focus:outline-none dark:border-white/15 dark:bg-[#06070d] dark:text-white"
+                    >
+                      {catalog.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.title} ({a.episodes.length} eps)
+                        </option>
+                      ))}
+                    </select>
+                    {selectedAnime && catalog.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = catalog.find((a) => a.id !== selectedAnime.id);
+                          onDeleteAnime(selectedAnime.id);
+                          if (next) setSelectedAnimeId(next.id);
+                          onNotify(`Removed "${selectedAnime.title}"`);
+                        }}
+                        className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Remove Anime
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Mode Switcher + Audio Category */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-white/[0.08] dark:bg-[#141726]">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setEpMode('single')}
+                        className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
+                          epMode === 'single'
+                            ? 'text-white'
+                            : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
+                        }`}
+                        style={epMode === 'single' ? { backgroundColor: brand.accentHex } : undefined}
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        Single Ep
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEpMode('bulk')}
+                        className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
+                          epMode === 'bulk'
+                            ? 'text-white'
+                            : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white'
+                        }`}
+                        style={epMode === 'bulk' ? { backgroundColor: brand.accentHex } : undefined}
+                      >
+                        <Layers className="h-3.5 w-3.5" />
+                        Bulk Paste
+                      </button>
+                    </div>
+
+                    <select
+                      value={newEpAudio}
+                      onChange={(e) => setNewEpAudio(e.target.value as AudioTrack)}
+                      aria-label="Episode audio category"
+                      className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-900 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white"
+                    >
+                      {ALL_AUDIO_TRACKS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {epMode === 'single' ? (
+                    <form
+                      onSubmit={handleAddEpisode}
+                      className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/[0.08] dark:bg-[#141726]"
+                    >
+                      <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                        Add Single Episode (MP4, HLS .m3u8, Google Drive /view, or Embed)
+                      </div>
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_100px]">
+                        <input
+                          type="text"
+                          value={newEpTitle}
+                          onChange={(e) => setNewEpTitle(e.target.value)}
+                          placeholder="Episode title"
+                          className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
+                        />
+                        <input
+                          type="number"
+                          min="1"
+                          value={newEpDuration}
+                          onChange={(e) => setNewEpDuration(e.target.value)}
+                          placeholder="Min"
+                          className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 tabular-nums focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white"
+                        />
+                      </div>
+                      <input
+                        type="url"
+                        value={newEpUrl}
+                        onChange={(e) => setNewEpUrl(e.target.value)}
+                        placeholder="Server 1 URL (MP4 / .m3u8 / Google Drive /view link)"
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
+                      />
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <input
+                          type="url"
+                          value={newEpServer2}
+                          onChange={(e) => setNewEpServer2(e.target.value)}
+                          placeholder="Optional Server 2 backup mirror URL"
+                          className="h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
+                        />
+                        <button
+                          type="submit"
+                          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-semibold text-white"
+                          style={{ backgroundColor: brand.accentHex }}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Add Ep
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <form
+                      onSubmit={handleBulkSubmit}
+                      className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/[0.08] dark:bg-[#141726]"
+                    >
+                      <div>
+                        <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                          Bulk-Paste Episode Links ({newEpAudio})
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                          One episode per line. Google Drive <span className="font-mono">/view</span> links auto-convert to clean <span className="font-mono">/preview</span> embeds!
+                        </p>
+                      </div>
+                      <textarea
+                        rows={5}
+                        value={bulkText}
+                        onChange={(e) => setBulkText(e.target.value)}
+                        placeholder={`Ep 1 | https://drive.google.com/file/d/EXAMPLE_ID/view\nEp 2 | https://example.com/stream.m3u8 | Shadow Rising\nEp 3 | https://example.com/ep3.mp4 | https://backup.example.com/ep3.mp4`}
+                        className="w-full rounded-xl border border-slate-200 bg-white p-3 font-mono text-[11px] text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
+                      />
+                      {bulkError && (
+                        <p className="text-xs text-rose-600 dark:text-rose-400">{bulkError}</p>
+                      )}
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold text-white"
+                          style={{ backgroundColor: brand.accentHex }}
+                        >
+                          <Layers className="h-3.5 w-3.5" />
+                          Import Bulk Episodes
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {selectedAnime && (
+                    <div className="max-h-60 divide-y divide-slate-200 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 dark:divide-white/[0.06] dark:border-white/[0.08] dark:bg-[#06070d]">
+                      {selectedAnime.episodes.map((ep) => {
+                        const src = parseVideoSource(ep.videoUrl);
+                        return (
+                          <div
+                            key={ep.id}
+                            className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <span className="font-semibold text-slate-900 tabular-nums dark:text-white">
+                                Ep {ep.number}
+                              </span>
+                              <span className="mx-2 text-slate-400 dark:text-zinc-600">·</span>
+                              <span className="text-slate-600 dark:text-zinc-300">{ep.title}</span>
+                              {ep.videoUrl && (
+                                <span className="ml-2 rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-600 dark:text-violet-300">
+                                  {getVideoSourceBadge(src.kind)}
+                                </span>
+                              )}
+                              {ep.server2Url && (
+                                <span className="ml-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-600 dark:text-sky-300">
+                                  S2
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => onDeleteEpisode(selectedAnime.id, ep.id)}
+                              className="text-slate-400 hover:text-rose-500 dark:text-zinc-500 dark:hover:text-rose-400"
+                              aria-label={`Delete episode ${ep.number}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {tab === 'backup' && (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/[0.08] dark:bg-[#141726]">
+                      <div className="text-xs text-slate-500 dark:text-zinc-400">Catalog Titles</div>
+                      <div className="mt-1 font-display text-2xl font-bold text-slate-900 tabular-nums dark:text-white">
+                        {catalog.length}
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/[0.08] dark:bg-[#141726]">
+                      <div className="text-xs text-slate-500 dark:text-zinc-400">Total Episodes</div>
+                      <div className="mt-1 font-display text-2xl font-bold text-slate-900 tabular-nums dark:text-white">
+                        {catalog.reduce((sum, a) => sum + a.episodes.length, 0)}
+                      </div>
+                    </div>
+                    <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/[0.08] dark:bg-[#141726] sm:col-span-1">
+                      <div className="text-xs text-slate-500 dark:text-zinc-400">Storage Mode</div>
+                      <div className="mt-1 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                        Local Sync Active
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Google Sheet CSV Live Sync */}
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-500/30 dark:bg-emerald-950/20">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
+                      <CloudDownload className="h-4 w-4 text-emerald-500" />
+                      Live Google Sheet CSV Sync
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-600 dark:text-zinc-400">
+                      Publish your sheet (File → Share → Publish to web → CSV) with columns like{' '}
+                      <span className="font-mono">title, episodeNumber, episodeUrl, audioTracks</span>.
+                    </p>
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        type="url"
+                        value={sheetUrl}
+                        onChange={(e) => setSheetUrl(e.target.value)}
+                        placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
+                        className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-white/15 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleSheetSync}
+                        disabled={sheetSyncing || !sheetUrl.trim()}
+                        className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                      >
+                        {sheetSyncing ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            Syncing...
+                          </>
+                        ) : (
+                          'Sync Sheet'
+                        )}
+                      </button>
+                    </div>
+                    {sheetError && (
+                      <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{sheetError}</p>
+                    )}
+                    {sheetMessage && (
+                      <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300">
+                        {sheetMessage}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* JSON Backup Actions */}
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={handleExportDownload}
+                      className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-xs font-semibold text-white"
+                      style={{ backgroundColor: brand.accentHex }}
+                    >
+                      <Download className="h-4 w-4" />
+                      Export JSON Backup
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-xs font-semibold text-slate-900 hover:bg-slate-100 dark:border-white/15 dark:bg-[#141726] dark:text-white dark:hover:bg-white/10"
+                    >
+                      <Upload className="h-4 w-4" />
+                      Import JSON Backup
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="application/json"
+                      className="hidden"
+                      onChange={(e) => handleImportFile(e.target.files?.[0])}
+                    />
+
+                    {!confirmReset ? (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmReset(true)}
+                        className="inline-flex h-10 items-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                        Reset Defaults
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onResetAll();
+                            setConfirmReset(false);
+                            onNotify('Catalog reset to starter AniList library');
+                          }}
+                          className="h-10 rounded-xl bg-rose-600 px-4 text-xs font-semibold text-white hover:bg-rose-500"
+                        >
+                          Confirm Reset
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmReset(false)}
+                          className="h-10 rounded-xl border border-slate-200 px-3 text-xs text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-zinc-300 dark:hover:bg-transparent"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {backupError && (
+                    <p className="text-xs text-rose-600 dark:text-rose-400">{backupError}</p>
+                  )}
+                </div>
+              )}
+
+              {tab === 'brand' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                      App Brand Name
+                    </label>
+                    <input
+                      type="text"
+                      value={brand.brandName}
+                      onChange={(e) => onUpdateBrand({ brandName: e.target.value })}
+                      className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:focus:border-white/30"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                      Home Announcement Notice (leave blank to hide)
+                    </label>
+                    <input
+                      type="text"
+                      value={brand.announcement || ''}
+                      onChange={(e) => onUpdateBrand({ announcement: e.target.value })}
+                      placeholder="e.g. Solo Leveling Ep 9 Hindi Dub drops tonight at 10 PM IST!"
+                      className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white/30"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        Telegram Handle
+                      </label>
+                      <input
+                        type="text"
+                        value={brand.telegramHandle}
+                        onChange={(e) => onUpdateBrand({ telegramHandle: e.target.value })}
+                        className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:focus:border-white/30"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        Telegram URL
+                      </label>
+                      <input
+                        type="url"
+                        value={brand.telegramUrl}
+                        onChange={(e) => onUpdateBrand({ telegramUrl: e.target.value })}
+                        className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:focus:border-white/30"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Hero Spotlight Picks */}
+                  <div>
+                    <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                      Hero Spotlight Picks (shown in Home carousel)
+                    </label>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {catalog.slice(0, 12).map((a) => {
+                        const active = Boolean(a.isFeatured);
+                        return (
+                          <button
+                            key={a.id}
+                            type="button"
+                            onClick={() => onToggleFeatured(a.id)}
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                              active
+                                ? 'border-amber-400/60 bg-amber-400/15 text-amber-700 dark:text-amber-300'
+                                : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-white/10 dark:bg-[#06070d] dark:text-zinc-400 dark:hover:text-white'
+                            }`}
+                          >
+                            <Star
+                              className={`h-3 w-3 ${active ? 'fill-amber-400 text-amber-400' : ''}`}
+                            />
+                            <span className="max-w-[120px] truncate">{a.title}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                      Accent Palette
+                    </label>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {ACCENT_PRESETS.map((preset) => {
+                        const active = brand.accentHex === preset.hex;
+                        return (
+                          <button
+                            key={preset.hex}
+                            type="button"
+                            onClick={() =>
+                              onUpdateBrand({ accentHex: preset.hex, accentSoft: preset.soft })
+                            }
+                            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+                              active
+                                ? 'border-slate-400 bg-slate-100 text-slate-900 dark:border-white/40 dark:bg-white/[0.08] dark:text-white'
+                                : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-white/10 dark:bg-[#06070d] dark:text-zinc-400 dark:hover:text-white'
+                            }`}
+                          >
+                            <span
+                              className="h-3 w-3 rounded-full"
+                              style={{ backgroundColor: preset.hex }}
+                            />
+                            {preset.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-600 dark:text-zinc-400">
+                      Default Audio Preference
+                    </label>
+                    <select
+                      value={brand.defaultAudio}
+                      onChange={(e) =>
+                        onUpdateBrand({ defaultAudio: e.target.value as AudioTrack })
+                      }
+                      className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white"
+                    >
+                      {ALL_AUDIO_TRACKS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Security & Admin Password Section */}
+                  <div className="border-t border-slate-200 pt-5 dark:border-white/[0.08]">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-xs font-semibold text-slate-900 dark:text-white">
+                          Security &amp; Admin Password
+                        </h3>
+                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                          {authSource === 'env'
+                            ? 'Managed by the ADMIN_PASSCODE secret in Settings → Secrets.'
+                            : 'Update the password used to unlock Mobile Admin Studio.'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleLock}
+                        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-[#141726] dark:text-zinc-200 dark:hover:bg-white/10"
+                      >
+                        <Lock className="h-3.5 w-3.5" />
+                        Lock Now
+                      </button>
+                    </div>
+
+                    {authSource !== 'env' && (
+                      <form onSubmit={handleChangePassword} className="mt-3 space-y-2.5">
+                        <input
+                          type="password"
+                          autoComplete="current-password"
+                          value={currentPw}
+                          onChange={(e) => setCurrentPw(e.target.value)}
+                          placeholder="Current password"
+                          className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
+                        />
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          <input
+                            type="password"
+                            autoComplete="new-password"
+                            value={newPw}
+                            onChange={(e) => setNewPw(e.target.value)}
+                            placeholder="New password (6+ chars)"
+                            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
+                          />
+                          <input
+                            type="password"
+                            autoComplete="new-password"
+                            value={confirmNewPw}
+                            onChange={(e) => setConfirmNewPw(e.target.value)}
+                            placeholder="Confirm new password"
+                            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
+                          />
+                        </div>
+                        {pwError && (
+                          <p className="text-xs text-rose-600 dark:text-rose-400">{pwError}</p>
+                        )}
+                        {pwSuccess && (
+                          <p className="text-xs text-emerald-600 dark:text-emerald-400">
+                            {pwSuccess}
+                          </p>
+                        )}
+                        <button
+                          type="submit"
+                          disabled={pwSaving}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-3.5 text-xs font-semibold text-slate-900 hover:bg-slate-200 disabled:opacity-60 dark:border-white/15 dark:bg-[#141726] dark:text-white dark:hover:bg-white/10"
+                        >
+                          {pwSaving ? 'Updating...' : 'Update Password'}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

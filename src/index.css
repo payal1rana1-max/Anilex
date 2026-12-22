@@ -1,0 +1,149 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f4f5f9;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #eceff5;
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --accent-primary: #ff2e63;
+  --accent-primary-hover: #f41f57;
+  --accent-secondary: #8b5cf6;
+  --accent-gold: #fbbf24;
+  --accent-soft: rgba(255, 46, 99, 0.12);
+  --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.dark {
+  --bg-canvas: #06070d;
+  --bg-surface: #0d0f1a;
+  --bg-surface-elevated: #131626;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent-secondary: #8b5cf6;
+  --accent-gold: #fbbf24;
+  --accent-soft: rgba(255, 46, 99, 0.16);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Accent-aware utility classes */
+.bg-accent {
+  background-color: var(--accent-primary);
+}
+.bg-accent:hover {
+  background-color: var(--accent-primary-hover);
+}
+.text-accent {
+  color: var(--accent-primary);
+}
+.border-accent {
+  border-color: var(--accent-primary);
+}
+.bg-accent-soft {
+  background-color: var(--accent-soft);
+}
+
+/* Neo-Tokyo OLED glass surface helper */
+.glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  backdrop-filter: blur(14px);
+}
+.dark .glass-card {
+  background: rgba(13, 15, 26, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+}
+
+/* Clean custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.16);
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.28);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Profile banner subtle architectural grid */
+.profile-grid-banner {
+  background-image:
+    radial-gradient(ellipse 65% 90% at 15% 10%, rgba(255, 46, 99, 0.16), transparent 65%),
+    radial-gradient(ellipse 55% 80% at 88% 20%, rgba(139, 92, 246, 0.18), transparent 65%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+.dark .profile-grid-banner {
+  background-image:
+    radial-gradient(ellipse 65% 90% at 15% 10%, rgba(255, 46, 99, 0.24), transparent 65%),
+    radial-gradient(ellipse 55% 80% at 88% 20%, rgba(139, 92, 246, 0.28), transparent 65%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+/* Smooth playback ambient gradient drift */
+@keyframes ambient-drift {
+  0% { transform: scale(1.04) translate(0%, 0%); }
+  50% { transform: scale(1.09) translate(-1.5%, -1%); }
+  100% { transform: scale(1.04) translate(0%, 0%); }
+}
+
+.animate-ambient-drift {
+  animation: ambient-drift 22s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ambient-drift {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

@@ -1,0 +1,4762 @@
+[
+  {
+    "id": 151807,
+    "title": {
+      "romaji": "Ore dake Level Up na Ken",
+      "english": "Solo Leveling",
+      "native": "俺だけレベルアップな件"
+    },
+    "format": "TV",
+    "status": "FINISHED",
+    "episodes": 12,
+    "duration": 24,
+    "season": "WINTER",
+    "seasonYear": 2024,
+    "averageScore": 80,
+    "popularity": 472563,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "description": "They say whatever doesn’t kill you makes you stronger, but that’s not the case for the world’s weakest hunter Seong Jin-U. After being brutally slaughtered by monsters in a high-ranking dungeon, Jin-U came back with the System, a program only he could see, that’s leveling him up in every way. Now, he’s inspired to discover the secrets behind his powers and the dungeon that spawned them.<br>\n<br>\n(Source: Crunchyroll) <br><br>",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx151807-it355ZgzquUd.png",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx151807-it355ZgzquUd.png",
+      "color": "#35bbf1"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/151807-37yfQA3ym8PA.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "A-1 Pictures"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [
+      {
+        "title": "Episode 25 - On to the Next Target",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/5f581a5a1659cd92fa40fe530206b7f41743261371_full.jpg"
+      },
+      {
+        "title": "Episode 24 - Are You the King of Humans",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/58a7fe907f22d3001e3afea92c7cb6a01742658638_full.jpg"
+      },
+      {
+        "title": "Episode 23 - It's Going to Get Even More Intense",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/498a19937f80f45b460db38226731b2e1742054666_full.jpg"
+      },
+      {
+        "title": "Episode 22 - We Need a Hero",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/d909160a8e78313e1530ed881d57831d1741451245_full.jpg"
+      },
+      {
+        "title": "Episode 21 - It was All Worth It",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/8be7a55bbacc671d73a2efa0531dfeba1740846195_full.jpg"
+      },
+      {
+        "title": "Episode 20 - Looking Up Was Tiring Me Out",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/29945b927a6c4d2dc4cd23c3360e7d281740244072_full.jpg"
+      },
+      {
+        "title": "Episode 19 - The 10th S-Rank Hunter",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/ad0478978006763a1df8cd8b2cbf4f0d1739620302_full.jpg"
+      },
+      {
+        "title": "Episode 18 - Don’t Look Down on My Guys",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/9ab321592ad21bb42b9c746e8057239a1739028697_full.jpg"
+      },
+      {
+        "title": "Episode 17 - This Is What We're Trained to Do",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/1a46858f76a4b9cb80d60f59e69318b01738421431_full.jpg"
+      },
+      {
+        "title": "Episode 16 - I Need to Stop Faking",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/9b05cfa6ea5183e13a8456fed19083571737811572_full.jpg"
+      },
+      {
+        "title": "Episode 15 - Still a Long Way to Go",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/707acde43312c043b135a8d8d12f03721737197439_full.jpg"
+      },
+      {
+        "title": "Episode 14 - I Suppose You Aren't Aware",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/e1a8566071311d4a6720540b0d02a6231736589573_full.jpg"
+      },
+      {
+        "title": "Episode 13 - You Aren't E-Rank, Are You?",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/b27889eed12a1c5c1c5765eb0d8f82dc1735998722_full.jpg"
+      }
+    ],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Jin-U Seong"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b129928-BCEjVaP0AQSw.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Taito Ban"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n151336-Z9ZnITPdVRaW.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Chi-Yul Song"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b136073-0hZNgsWB9ZLH.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Eiji Hanawa"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95804-plVC2L7kuwTE.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Ju-Hui Lee"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b136074-pLyumEnxjL7P.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Rina Honizumi"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n125577-f48HE13krNVR.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Dong-Su Hwang"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b136075-M6VRrZyHpaI5.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Junichi Suwabe"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95095-DvSjTQnqcgXP.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Jin-Ho Yu"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b136076-D7eiE3pA9U8g.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Genta Nakamura"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n292075-zWd29kv7EIIJ.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Yun-Ho Baek"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b136077-IIMqRmMK5Fgs.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Hiroki Touchi"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95236-nlMo4dnjdT8p.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 105398,
+            "title": {
+              "english": "Solo Leveling",
+              "romaji": "Na Honjaman Level Up"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105398-b673Vt5ZSuz3.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 176496,
+            "title": {
+              "english": "Solo Leveling Season 2 -Arise from the Shadow-",
+              "romaji": "Ore dake Level Up na Ken: Season 2 - Arise from the Shadow"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx176496-9BDMjAZGEbq4.png"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 184694,
+            "title": {
+              "english": "Solo Leveling -ReAwakening-",
+              "romaji": "Ore dake Level Up na Ken: ReAwakening"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx184694-EmVoCuV4uAGv.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 154587,
+    "title": {
+      "romaji": "Sousou no Frieren",
+      "english": "Frieren: Beyond Journey’s End",
+      "native": "葬送のフリーレン"
+    },
+    "format": "TV",
+    "status": "FINISHED",
+    "episodes": 28,
+    "duration": 24,
+    "season": "FALL",
+    "seasonYear": 2023,
+    "averageScore": 90,
+    "popularity": 509718,
+    "genres": [
+      "Adventure",
+      "Drama",
+      "Fantasy"
+    ],
+    "description": "The adventure is over but life goes on for an elf mage just beginning to learn what living is all about. Elf mage Frieren and her courageous fellow adventurers have defeated the Demon King and brought peace to the land. But Frieren will long outlive the rest of her former party. How will she come to understand what life means to the people around her? Decades after their victory, the funeral of one her friends confronts Frieren with her own near immortality. Frieren sets out to fulfill the last wishes of her comrades and finds herself beginning a new adventure…\n<br><br>\n(Source: Crunchyroll)",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx154587-qQTzQnEJJ3oB.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154587-qQTzQnEJJ3oB.jpg",
+      "color": "#bbf1a1"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "MADHOUSE"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [
+      {
+        "title": "Episode 1 - The Journey's End",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/0a540e01e5d00a998a241d1ea23181ad1695991424_full.jpg"
+      },
+      {
+        "title": "Episode 2 - It Didn't Have to Be Magic...",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/747ed837208f39c176f3bf2b21e619cf1695997330_full.jpg"
+      },
+      {
+        "title": "Episode 3 - Killing Magic",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/f5297f95ee0122d9fa2338bc02e2f0841695997426_full.jpg"
+      },
+      {
+        "title": "Episode 4 - The Land Where Souls Rest",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/be41aa39b17e6af8505008be17704fc21695997457_full.jpg"
+      },
+      {
+        "title": "Episode 5 - Phantoms of the Dead",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/5511652dd902e2c68713a059d79524681696586792_full.jpg"
+      },
+      {
+        "title": "Episode 6 - The Hero of the Village",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/8f58dbe3742e24df5cfcb34e966343cb1697192129_full.jpg"
+      },
+      {
+        "title": "Episode 7 - Like a Fairy Tale",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/7415f048b9950f447fe53daf052b83511697807940_full.jpg"
+      },
+      {
+        "title": "Episode 8 - Frieren the Slayer",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/b4c1b2828197930c28e7222c8674f7db1698398711_full.jpg"
+      },
+      {
+        "title": "Episode 9 - Aura the Guillotine",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/011eed937d57541a48b41654aa7196f41699023505_full.jpg"
+      },
+      {
+        "title": "Episode 10 - A Powerful Mage",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/71a64490900288c051509d5ead8078c81699629921_full.jpg"
+      },
+      {
+        "title": "Episode 11 - Winter in the Northern Lands",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/1d362c34b136f3d7dae0f8e2483d292c1700200761_full.jpg"
+      },
+      {
+        "title": "Episode 12 - A Real Hero",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/a4fb43dd94ffef24c89c737cb582d9d71700837484_full.jpg"
+      },
+      {
+        "title": "Episode 13 - Aversion to One's Own Kind",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/daec8c87d3d141cb4db3862d6dbce8e61701407594_full.jpg"
+      },
+      {
+        "title": "Episode 14 - Privilege of the Young",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/571e40382b362b8e079a1c1105f9aa121702044026_full.jpg"
+      },
+      {
+        "title": "Episode 15 - Smells Like Trouble",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/0632aa850feca384b1586dedbafc75771702649756_full.jpg"
+      },
+      {
+        "title": "Episode 16 - Long-Lived Friends",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/089ef00e4cd07c88f94f19cc748bcb991703259561_full.jpg"
+      },
+      {
+        "title": "Episode 17 - Take Care",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/e18f2ee07942246cd068fad9d154adaa1704458527_full.jpg"
+      },
+      {
+        "title": "Episode 18 - First-Class Mage Exam",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/8b67d3369e6d5cff70354925f129e47a1705032276_full.jpg"
+      },
+      {
+        "title": "Episode 19 - Well-Laid Plans",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/edc57dc72424d622047aa9ff632722d01705668067_full.jpg"
+      },
+      {
+        "title": "Episode 20 - Necessary Killing",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/5084aa3fa2b746c4d94ce982a02f53831706275610_full.jpg"
+      },
+      {
+        "title": "Episode 21 - The World of Magic",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/1bff419f590742822f733d968b2bfece1706866862_full.jpg"
+      },
+      {
+        "title": "Episode 22 - Future Enemies",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/9c5901edffefae3af8732ebad4a5a51b1707491556_full.jpg"
+      },
+      {
+        "title": "Episode 23 - Conquering the Labyrinth",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/f3560639fe0f53c64bf6e25cd84fb1e91708082146_full.jpg"
+      },
+      {
+        "title": "Episode 24 - Perfect Replicas",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/ddefe54ecd4b64728dd2aebaae6284601708700271_full.jpg"
+      },
+      {
+        "title": "Episode 25 - A Fatal Vulnerability",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/56674020dfd38ca7445e9d1c340e81ea1709305367_full.jpg"
+      },
+      {
+        "title": "Episode 26 - The Height of Magic",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/8190c1e5388f2f83a19f9fd550d355801709908851_full.jpg"
+      },
+      {
+        "title": "Episode 27 - An Era of Humans",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/87a75d6cd7468397e75311ed1dee58d31710511818_full.jpg"
+      },
+      {
+        "title": "Episode 28 - It Would Be Embarrassing When We Met Again",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/fccf5fe3454a077e0d68299b7453e5121711114121_full.jpg"
+      }
+    ],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Frieren"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b176754-PCnpqIOkjhFk.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Atsumi Tanezaki"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n112215-kfABGD8W2YSJ.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Fern"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b183965-uGFohBjlFoTp.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kana Ichinose"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n124390-03LHel2XSFel.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Stark"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b184313-CQl6GSt4RSny.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Chiaki Kobayashi"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n133507-oT1bd4Gax1Qg.jpg"
+              }
+            },
+            {
+              "name": {
+                "full": "Arisa Kiyoto"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/20100.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Heiter"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b184310-tiXvrq4FINXP.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Hiroki Touchi"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95236-nlMo4dnjdT8p.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Himmel"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b184311-wQFySqYXEqf1.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Nobuhiko Okamoto"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95270-LqNIF238L59u.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Eisen"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b184312-kxd5H6iOHIq4.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Youji Ueda"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95926-00Pd2b8WZwQS.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 118586,
+            "title": {
+              "english": "Frieren: Beyond Journey’s End",
+              "romaji": "Sousou no Frieren"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx118586-CXKgWikBFQgS.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 169811,
+            "title": {
+              "english": "The Brave",
+              "romaji": "Yuusha"
+            },
+            "format": "MUSIC",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx169811-tsuH0SJVJy40.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 170068,
+            "title": {
+              "english": null,
+              "romaji": "Sousou no Frieren: ●● no Mahou"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx170068-ijY3tCP8KoWP.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 175691,
+            "title": {
+              "english": "Sunny",
+              "romaji": "Haru"
+            },
+            "format": "MUSIC",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx175691-lTfPc3P63Uyx.png"
+            }
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 182255,
+            "title": {
+              "english": "Frieren: Beyond Journey’s End Season 2",
+              "romaji": "Sousou no Frieren 2nd Season"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx182255-butzrqd4I0aC.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 189513,
+            "title": {
+              "english": null,
+              "romaji": "Sousou no Frieren: ●● no Mahou Part 2"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx189513-1R9Sryve0K53.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 171018,
+    "title": {
+      "romaji": "Dandadan",
+      "english": "DAN DA DAN",
+      "native": "ダンダダン"
+    },
+    "format": "TV",
+    "status": "FINISHED",
+    "episodes": 12,
+    "duration": 24,
+    "season": "FALL",
+    "seasonYear": 2024,
+    "averageScore": 83,
+    "popularity": 407421,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Drama",
+      "Romance",
+      "Sci-Fi",
+      "Supernatural"
+    ],
+    "description": "This is a story about Momo, a high school girl who comes from a family of spirit mediums, and her classmate Okarun, an occult fanatic. After Momo rescues Okarun from being bullied, they begin talking. However, an argument ensues between them since Momo believes in ghosts but denies aliens exist, and Okarun believes in aliens but denies ghosts exist.\n<br><br>\nTo prove to each other what they believe in is real, Momo goes to an abandoned hospital where a UFO has been spotted and Okarun goes to a tunnel rumored to be haunted. To their surprise, they each encounter overwhelming paranormal activities that transcend comprehension. Amid these predicaments, Momo awakens her hidden power and Okarun gains the power of a curse to overcome these new dangers! Their fateful love begins as well!?\n<br><br>\nThe story of the occult battle and adolescence starts!<br><br>\n(Source: Crunchyroll) <br><br>\n\n<i>Notes: <br>\n- Worldwide premiere of Episode 1 before the Japanese television premiere occurred at Anime Expo July 6, 2024. <br>\n- Episodes 1-3 titled as <b>DAN DA DAN: FIRST ENCOUNTER</b> was pre-screened in advance in theaters on August 31, 2024 in Asia, September 7, 2024 in Europe and September 13, 2024 in North America. The regular TV broadcast began October 4, 2024.</i>",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx171018-60q1B6GK2Ghb.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx171018-60q1B6GK2Ghb.jpg",
+      "color": "#e47850"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/171018-SpwPNAduszXl.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "Science SARU"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [
+      {
+        "title": "Episode 17 - We Can All Stay There Together!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/26cf61beea38f75cd93ff550699058851753972446_full.jpg"
+      },
+      {
+        "title": "Episode 16 - That's, Like, Way Deadly",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/0c09a38b4014fe2a51ab56f29a29dcc51753369763_full.jpg"
+      },
+      {
+        "title": "Episode 15 - You Won't Get Away with This!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/ed0cef3e966b0d5fd5e2d4112827fde91752765059_full.jpg"
+      },
+      {
+        "title": "Episode 14 - The Evil Eye",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/94726726b14192079456dc62491fc48e1752160129_full.jpg"
+      },
+      {
+        "title": "Episode 13 - Like, This Is the Legend of the Giant Snake",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/18e1fa11eebd18e47332034e44605a931751553922_full.jpg"
+      }
+    ],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Ken Takakura"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b222593-qBqUvpodooAI.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Natsuki Hanae"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n111635-L385UcjTKCBq.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Momo Ayase"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b222594-24Jn7qlI5spH.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Shion Wakayama"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n148220-Tj3U7jdXZehG.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Seiko Ayase"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b234824-i3s64ueaBqGq.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Nana Mizuki"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95081-qto4UanYkpQT.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Turbo Babaa"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b239956-Fok0Pl3rNOEL.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Mayumi Tanaka"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95075-1qD4TeW1ON92.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Aira Shiratori"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b245466-rd5I5mchZ3bv.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Ayane Sakura"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n106622-yemj6ymLz4lY.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Acrobatic Sarasara"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b245467-xnhV5etjTvHZ.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kikuko Inoue"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95195-nLvtZl5sCK0D.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 132029,
+            "title": {
+              "english": "Dandadan",
+              "romaji": "Dandadan"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx132029-prGF4gePdSKv.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 185586,
+            "title": {
+              "english": "TAIDADA",
+              "romaji": "TAIDADA"
+            },
+            "format": "MUSIC",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx185586-iR6Y5ed7dSkp.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 185660,
+            "title": {
+              "english": "DAN DA DAN Season 2",
+              "romaji": "Dandadan 2nd Season"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx185660-uB8RUMBGovGr.jpg"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 113415,
+    "title": {
+      "romaji": "Jujutsu Kaisen",
+      "english": "JUJUTSU KAISEN",
+      "native": "呪術廻戦"
+    },
+    "format": "TV",
+    "status": "FINISHED",
+    "episodes": 24,
+    "duration": 24,
+    "season": "FALL",
+    "seasonYear": 2020,
+    "averageScore": 84,
+    "popularity": 1010074,
+    "genres": [
+      "Action",
+      "Drama",
+      "Supernatural"
+    ],
+    "description": "A boy fights... for \"the right death.\"<br>\n<br>\nHardship, regret, shame: the negative feelings that humans feel become Curses that lurk in our everyday lives. The Curses run rampant throughout the world, capable of leading people to terrible misfortune and even death. What's more, the Curses can only be exorcised by another Curse.<br>\n<br>\nItadori Yuji is a boy with tremendous physical strength, though he lives a completely ordinary high school life. One day, to save a friend who has been attacked by Curses, he eats the finger of the Double-Faced Specter, taking the Curse into his own soul. From then on, he shares one body with the Double-Faced Specter. Guided by the most powerful of sorcerers, Gojou Satoru, Itadori is admitted to the Tokyo Metropolitan Technical High School of Sorcery, an organization that fights the Curses... and thus begins the heroic tale of a boy who became a Curse to exorcise a Curse, a life from which he could never turn back.\n<br><br>\n(Source: Crunchyroll)<br>\n<br>\n<i>Note: The first episode received an early web premiere on September 19th, 2020. The regular TV broadcast started on October 3rd, 2020.</i>",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx113415-LHBAeoZDIsnF.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113415-LHBAeoZDIsnF.jpg",
+      "color": "#e45d5d"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/113415-jQBSkxWAAk83.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "MAPPA"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [
+      {
+        "title": "Episode 1 - Ryomen Sukuna",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/1ef057fb7fd088de798cc4a6571cc4a21605858787_full.jpg"
+      },
+      {
+        "title": "Episode 2 - For Myself",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/4d53a19f3832834b5eeb58494362672f1606459212_full.jpg"
+      },
+      {
+        "title": "Episode 3 - Girl of Steel",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/16220c7eddb784fbaace05b1e570e3f41607083878_full.jpg"
+      },
+      {
+        "title": "Episode 4 - Curse Womb Must Die",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/dbce9a0bc0e84830bad8048ba7f7f0d11607697009_full.jpg"
+      },
+      {
+        "title": "Episode 5 - Curse Womb Must Die -II-",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/fc26d630619ec4865f1cc481e7452de31608308347_full.jpg"
+      },
+      {
+        "title": "Episode 6 - After Rain",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/df185fffe015701d652f0a22f46d27491608908958_full.jpg"
+      },
+      {
+        "title": "Episode 7 - Assault",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/627c45766c8bb8722b251296d8b41e0e1609491366_full.jpg"
+      },
+      {
+        "title": "Episode 8 - Boredom",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/567fd3dd5850cf764721530b01231d851610114584_full.jpg"
+      },
+      {
+        "title": "Episode 9 - Small Fry and Reverse Retribution",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/90fa2e82e1326a94e7779b9978b74d661610710694_full.jpg"
+      },
+      {
+        "title": "Episode 10 - Idle Transfiguration",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/3f993b2f34efbcfe01a6d70edd94040d1611324307_full.jpg"
+      },
+      {
+        "title": "Episode 11 - Narrow-minded",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/a3415f0086b16c500c36ead2f8a6115a1611915565_full.jpg"
+      },
+      {
+        "title": "Episode 12 - To You, Someday",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/f01e526b6246b4e39f20d3e66026291f1612528699_full.jpg"
+      },
+      {
+        "title": "Episode 13 - Tomorrow",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/671e98e1b0d7adba8cd9e987bf1e4a521613119160_full.jpg"
+      },
+      {
+        "title": "Episode 14 - Kyoto Sister School Exchange Event - Group Battle 0 -",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/001c1724d7377ddae5199108115301b81614961337_full.jpg"
+      },
+      {
+        "title": "Episode 15 - Kyoto Sister School Exchange Event - Group Battle 1 -",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/c256fde870bbfe5e06d262f9619e43c11615562827_full.jpg"
+      },
+      {
+        "title": "Episode 16 - Kyoto Sister School Exchange Event - Group Battle 2 -",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/634b1b5aef81deacc96de1196136e3821616157733_full.jpg"
+      },
+      {
+        "title": "Episode 17 - Kyoto Sister School Exchange Event - Group Battle 3 -",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/20a611db4acbb82c4fee8e878393c6311616764686_full.jpg"
+      },
+      {
+        "title": "Episode 18 - Sage",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/df6bc2078ddbe883c607cc0149c629411617363908_full.jpg"
+      },
+      {
+        "title": "Episode 19 - Black Flash",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/a8de712a35a64f0f30abcd8b356fcb511617991745_full.jpg"
+      },
+      {
+        "title": "Episode 20 - Nonstandard",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/12f0e02621beef5c8a18e5c71c9cfe401618568707_full.jpg"
+      },
+      {
+        "title": "Episode 21 - Jujutsu Koshien",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/2e5818ee67ec1dc39029d2ccae6af4f31619176411_full.jpg"
+      },
+      {
+        "title": "Episode 22 - The Origin of Blind Obedience",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/2bfb51c0b436a22010a1370b27b9a0f31619781911_full.jpg"
+      },
+      {
+        "title": "Episode 23 - The Origin of Blind Obedience - 2 -",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/b2c6d9719205194dca682dd510d2969e1620403205_full.jpg"
+      },
+      {
+        "title": "Episode 24 - Accomplices",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/457da1fe491e41b44eafad8a284dc9211620982098_full.jpg"
+      }
+    ],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Megumi Fushiguro"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b126635-L0y3I92JSUkN.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Yuuma Uchida"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n119617-icFDk96OdV5k.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Yuuji Itadori"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b127212-FVm2tD0erQ5B.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Junya Enoki"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n119319-yIrrUOUaJuSm.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Satoru Gojou"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b127691-9zqh1xpIubn7.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Yuuichi Nakamura"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95513-up9ZDuocHgRs.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Nobara Kugisaki"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b133700-f6sOO3TcgLV6.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Asami Seto"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n106787-ojpoY7XEGYgc.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Suguru Getou"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b133699-FCnXaISgazAi.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Takahiro Sakurai"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95079-MdbWTLxPUvFf.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Sukuna"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b133701-rCQuDpHr3UZL.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Junichi Suwabe"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95095-DvSjTQnqcgXP.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 101517,
+            "title": {
+              "english": "Jujutsu Kaisen",
+              "romaji": "Jujutsu Kaisen"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx101517-H3TdM3g5ZUe9.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "PREQUEL",
+          "node": {
+            "id": 131573,
+            "title": {
+              "english": "JUJUTSU KAISEN 0",
+              "romaji": "Jujutsu Kaisen 0"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx131573-rpl82vDEDRm6.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 145064,
+            "title": {
+              "english": "JUJUTSU KAISEN Season 2",
+              "romaji": "Jujutsu Kaisen 2nd Season"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx145064-hSNRJM03pvv1.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 147463,
+            "title": {
+              "english": null,
+              "romaji": "Jujutsu Kaisen PV"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b147463-LmoLwL9DbYAn.jpg"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 101922,
+    "title": {
+      "romaji": "Kimetsu no Yaiba",
+      "english": "Demon Slayer: Kimetsu no Yaiba",
+      "native": "鬼滅の刃"
+    },
+    "format": "TV",
+    "status": "FINISHED",
+    "episodes": 26,
+    "duration": 24,
+    "season": "SPRING",
+    "seasonYear": 2019,
+    "averageScore": 82,
+    "popularity": 1026312,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Drama",
+      "Fantasy",
+      "Supernatural"
+    ],
+    "description": "It is the Taisho Period in Japan. Tanjiro, a kindhearted boy who sells charcoal for a living, finds his family slaughtered by a demon. To make matters worse, his younger sister Nezuko, the sole survivor, has been transformed into a demon herself. Though devastated by this grim reality, Tanjiro resolves to become a “demon slayer” so that he can turn his sister back into a human, and kill the demon that massacred his family.<br>\n<br>\n(Source: Crunchyroll)",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx101922-WBsBl0ClmgYL.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101922-WBsBl0ClmgYL.jpg",
+      "color": "#f1c9ae"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101922-33MtJGsUSxga.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "ufotable"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [
+      {
+        "title": "Episode 1 - Cruelty",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/db617c3bb6a6097394baf707239ff1091554542829_full.jpg"
+      },
+      {
+        "title": "Episode 2 - Trainer Sakonji Urokodaki",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/086240450f344f53dbc50765c0ba80cc1555138178_full.jpg"
+      },
+      {
+        "title": "Episode 3 - Sabito and Makomo",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/249734bc86fa3b6c96697b4c0fb623671555745937_full.jpg"
+      },
+      {
+        "title": "Episode 4 - Final Selection",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/4558b0fe17cec9f89c4e49142be8841a1556355701_full.jpg"
+      },
+      {
+        "title": "Episode 5 - My Own Steel",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/ef38749be1f8c847f6cf3c543f731d861556965651_full.jpg"
+      },
+      {
+        "title": "Episode 6 - Swordsman Accompanying a Demon",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/130e542a4c0e9b2a641f415b307c061c1557582919_full.jpg"
+      },
+      {
+        "title": "Episode 7 - Muzan Kibutsuji",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/e37f49ef0692223e459b05861a988bd71558163856_full.jpg"
+      },
+      {
+        "title": "Episode 8 - The Smell of Enchanting Blood",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/fcedf99908b2ac57874878fb01dbeaf31558769599_full.jpg"
+      },
+      {
+        "title": "Episode 9 - Temari Demon and Arrow Demon",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/d28b6a5b34e7a0655ecd215c27762ec91559369980_full.jpg"
+      },
+      {
+        "title": "Episode 10 - Together Forever",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/64a13c0d70d63e7c138a618ed2312d861559984760_full.jpg"
+      },
+      {
+        "title": "Episode 11 - Tsuzumi Mansion",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/f514e4165a990f016f5459d92c5b0ef81560592929_full.jpg"
+      },
+      {
+        "title": "Episode 12 - The Boar Bares Its Fangs, Zenitsu Sleeps",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/6070dc5bcb56020bbcb0c1981378ac261561190278_full.jpg"
+      },
+      {
+        "title": "Episode 13 - Something More Important Than Life",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/e42ec5184d3d7d13897586c3744098fe1561800656_full.jpg"
+      },
+      {
+        "title": "Episode 14 - The House with the Wisteria Family Crest",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/6c70ee54a26bd84c1a1052abba7c819d1562413909_full.jpg"
+      },
+      {
+        "title": "Episode 15 - Mount Natagumo",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/6ba9f2d38cdc6ff21e6a586dc36b28a81563019836_full.jpg"
+      },
+      {
+        "title": "Episode 16 - Letting Someone Else Go First",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/c15001b5a9ca894ef00d38bfaa1c54a21563622283_full.jpg"
+      },
+      {
+        "title": "Episode 17 - You Must Master a Single Thing",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/f40566dcc7a6841da2cdc35680dde5021564216522_full.jpg"
+      },
+      {
+        "title": "Episode 18 - A Forged Bond",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/d4902643472940221c95439b1e6724121564822696_full.jpg"
+      },
+      {
+        "title": "Episode 19 - Hinokami",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/d3813c988231fda747d02614e8caa4b61565438538_full.jpg"
+      },
+      {
+        "title": "Episode 20 - Pretend Family",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/7bb29c047f587150e6ef46b7cc24cb141566045641_full.jpg"
+      },
+      {
+        "title": "Episode 21 - Against Corps Rules",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/3dfb5c42ad0601cef2cae9c7294fa0791566633737_full.jpg"
+      },
+      {
+        "title": "Episode 22 - Master of the Mansion",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/a68639577c99f83aec8a64b72c74860e1567236590_full.jpg"
+      },
+      {
+        "title": "Episode 23 - Hashira Meeting",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/3e6560351787e6940f7f523c02d937591567839099_full.jpg"
+      },
+      {
+        "title": "Episode 24 - Rehabilitation Training",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/935b6e5afc1f948277e938756820a8c81568458699_full.jpg"
+      },
+      {
+        "title": "Episode 25 - Tsuguko, Kanao Tsuyuri",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/dbf9b3cce83780ea5e49fad38f45aedf1569067593_full.jpg"
+      },
+      {
+        "title": "Episode 26 - New Mission",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/e326d8be303eecf03d3e5812ffcfc7ce1569672152_full.jpg"
+      }
+    ],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Tanjirou Kamado"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b126071-BTNEc1nRIv68.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Natsuki Hanae"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n111635-L385UcjTKCBq.png"
+              }
+            },
+            {
+              "name": {
+                "full": "Satomi Satou"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101560-YN8w6EZZtIhb.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Nezuko Kamado"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b127518-NRlq1CQ1v1ro.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Akari Kitou"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n119722-Ls7ORfBejJEP.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Inosuke Hashibira"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/n129130-SJC0Kn1DU39E.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Yoshitsugu Matsuoka"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n106817-mioGQjbTWWQ6.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Zenitsu Agatsuma"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b129131-FZrQ7lSlxmEr.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Hiro Shimono"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95356-PFaZRlI9oJ56.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Muzan Kibutsuji"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b129132-4nIZakUZ1o8W.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Toshihiko Seki"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95129-AAL7kfwAPpgR.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Kyoujurou Rengoku"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b129133-VlTPowwt68rJ.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Satoshi Hino"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95245-prBoWpg0HaGX.jpg"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 87216,
+            "title": {
+              "english": "Demon Slayer: Kimetsu no Yaiba",
+              "romaji": "Kimetsu no Yaiba"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx87216-c9bSNVD10UuD.png"
+            }
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 112151,
+            "title": {
+              "english": "Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train",
+              "romaji": "Kimetsu no Yaiba: Mugen Ressha-hen"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx112151-1qlQwPB1RrJe.png"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 129627,
+            "title": {
+              "english": "Junior High and High School!! Kimetsu Academy Story: Valentine Edition",
+              "romaji": "Chuukou Ikkan!! Kimetsu Gakuen Monogatari: Valentine-hen"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx129627-GiVeOqDUAqUC.png"
+            }
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 129874,
+            "title": {
+              "english": "Demon Slayer: Kimetsu no Yaiba Mugen Train Arc",
+              "romaji": "Kimetsu no Yaiba: Mugen Ressha-hen (TV)"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx129874-g6ZKXB94Hui1.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 154541,
+            "title": {
+              "english": "Junior High and High School!! Kimetsu Academy Story: Kimetsu no Utage Special Edition",
+              "romaji": "Chuukou Ikkan!! Kimetsu Gakuen Monogatari: Kimetsu no Utage Tokubetsu-hen"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx154541-Q7djLI2ttMp9.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 187383,
+            "title": {
+              "english": null,
+              "romaji": "Kimetsu no Yaiba × MLB Tokyo Series presented by Guggenheim"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx187383-OlAtb2DU7e5A.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 21,
+    "title": {
+      "romaji": "ONE PIECE",
+      "english": "ONE PIECE",
+      "native": "ONE PIECE"
+    },
+    "format": "TV",
+    "status": "RELEASING",
+    "episodes": null,
+    "duration": 24,
+    "season": "FALL",
+    "seasonYear": 1999,
+    "averageScore": 87,
+    "popularity": 779215,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy",
+      "Drama",
+      "Fantasy"
+    ],
+    "description": "Gold Roger was known as the Pirate King, the strongest and most infamous being to have sailed the Grand Line. The capture and death of Roger by the World Government brought a change throughout the world. His last words before his death revealed the location of the greatest treasure in the world, One Piece. It was this revelation that brought about the Grand Age of Pirates, men who dreamed of finding One Piece (which promises an unlimited amount of riches and fame), and quite possibly the most coveted of titles for the person who found it, the title of the Pirate King.<br><br>\nEnter Monkey D. Luffy, a 17-year-old boy that defies your standard definition of a pirate. Rather than the popular persona of a wicked, hardened, toothless pirate who ransacks villages for fun, Luffy’s reason for being a pirate is one of pure wonder; the thought of an exciting adventure and meeting new and intriguing people, along with finding One Piece, are his reasons of becoming a pirate. Following in the footsteps of his childhood hero, Luffy and his crew travel across the Grand Line, experiencing crazy adventures, unveiling dark mysteries and battling strong enemies, all in order to reach One Piece.<br><br>\n<b>*This includes the following special episodes:</b><br>\n- Chopperman to the Rescue! Protect the TV Station by the Shore! (Episode 336)<br>\n- The Strongest Tag-Team! Luffy and Toriko's Hard Struggle! (Episode 492)<br>\n- Team Formation! Save Chopper (Episode 542)<br>\n- History's Strongest Collaboration vs. Glutton of the Sea (Episode 590)<br>\n- 20th Anniversary! Special Romance Dawn (Episode 907)",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21-ELSYx3yMPcKM.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg",
+      "color": "#e49335"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "Toei Animation"
+        }
+      ]
+    },
+    "nextAiringEpisode": {
+      "episode": 1181,
+      "airingAt": 1798985760,
+      "timeUntilAiring": 1089487
+    },
+    "streamingEpisodes": [
+      {
+        "title": "Episode 130 - Scent of Danger! the Seventh Member Is Nico Robin!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/d80b3fbce742e6deb4d2caf37d08ca6e1395451246_full.jpg"
+      },
+      {
+        "title": "Episode 129 - It All Started On That Day! Vivi Tells the Story of Her Adventure!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/7952451fa68d1dabaac8ad83488c4eaf1395451132_full.jpg"
+      },
+      {
+        "title": "Episode 128 - The Pirates' Banquet and Operation Escape from Alabasta!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/c4e3a81d230bf89f3e88dd654978d83c1395451834_full.jpg"
+      },
+      {
+        "title": "Episode 127 - A Farewell to Arms! Pirates and Different Ideas of Justice!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/e589e3221145a17bacdcc102e8181efc1395451652_full.jpg"
+      },
+      {
+        "title": "Episode 126 - I Will Surpass You! Rain Falls in Alabasta!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/3796f820fc47a1042253a73bee0fcd381395450881_full.jpg"
+      },
+      {
+        "title": "Episode 125 - Magnificent Wings! My Name Is Pell, Guardian Deity of the Country!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/6410233fd30b326746e6a397367aa70d1395451607_full.jpg"
+      },
+      {
+        "title": "Episode 124 - The Nightmare Draws Near! This Is the Sand-Sand Clan's Secret Base!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/f37c688368d79ad91fce89f59f283da31395450861_full.jpg"
+      },
+      {
+        "title": "Episode 123 - That Looks Croc-ish! Luffy, Run to the Royal Tomb!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/32d07c1c15b42a9a6cbb178d96bf4de01395451444_full.jpg"
+      },
+      {
+        "title": "Episode 122 - Sand Croc and Water Luffy! the Second Round of the Duel!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/612860faccd7ffecbfac9a41129034481395450747_full.jpg"
+      },
+      {
+        "title": "Episode 121 - Where Vivi's Voice Gets Heard! the Hero Descends!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/063736e62a3deb2031bb32c4d883d1951395452272_full.jpg"
+      },
+      {
+        "title": "Episode 120 - The Battle Is Over! Koza Raises the White Flag!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/f486bf9d01a1af98b5d5c27c85b4b9781395451606_full.jpg"
+      },
+      {
+        "title": "Episode 119 - Secret of Powerful Swordplay! Ability to Cut Steel and the Rhythm Things Have!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/554423a0e3c8e19f86de5d674199fc9c1395450686_full.jpg"
+      },
+      {
+        "title": "Episode 118 - Secret Passed Down in the Royal Family! the Ancient Weapon Pluton!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/b6888351895dc46598deb78d8d0b708c1395450706_full.jpg"
+      },
+      {
+        "title": "Episode 117 - Nami's Cyclone Advisory! Clima Takt Burst!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/70d35cea8fe5171ed857079dffcb607b1395451231_full.jpg"
+      },
+      {
+        "title": "Episode 116 - Transformed Into Nami! Bon Clay's Rapid-Fire Ballet Kenpo!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/0e8717d8adbd37652ffba134e1f6198c1395450676_full.jpg"
+      },
+      {
+        "title": "Episode 115 - Big Opening Day Today! the Copy-Copy Montage!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/2a8217c029ef1e314dcf66f3c89bcb821395450639_full.jpg"
+      },
+      {
+        "title": "Episode 114 - Sworn On a Friend's Dream! the Battle of Molehill, Block 4!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/98a2ae43f977f28a41a6f455802a79241395451119_full.jpg"
+      },
+      {
+        "title": "Episode 113 - Alubarna Grieves! the Fierce Captain Karoo!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/4dc9487a227cc4a0bda09fbbf68ea38b1395450635_full.jpg"
+      },
+      {
+        "title": "Episode 112 - Rebel Army Vs. Royal Army! Showdown at Alubarna!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/c2b6d2b272d1e4540c281948a0333f741395450563_full.jpg"
+      },
+      {
+        "title": "Episode 111 - Dash for a Miracle! Alabasta Animal Land!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/187975dcc98f37dcba03d23f32345dcf1395451423_full.jpg"
+      },
+      {
+        "title": "Episode 110 - Merciless Mortal Combat! Luffy Vs. Crocodile!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/26ac62cb682591b7e9cc06a1e9075ba41395450537_full.jpg"
+      },
+      {
+        "title": "Episode 109 - The Key to a Great Comeback Escape! the Wax-Wax Ball!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/c21afad4c00c46d43a6f0c65a84435771395450536_full.jpg"
+      },
+      {
+        "title": "Episode 108 - The Terrifying Banana Gators and Mr. Prince!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/1c17330dac1e21a30e26b13e3135ddd91395450541_full.jpg"
+      },
+      {
+        "title": "Episode 107 - Operation Utopia Commences! the Swell of Rebellion Stirs!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/1933c458ff1c4261128cfe170394748c1395450509_full.jpg"
+      },
+      {
+        "title": "Episode 106 - The Trap of Certain Defeat! Storming Raindinners!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/47d61ce83e5e02ce639a29845e22e1c21395451673_full.jpg"
+      },
+      {
+        "title": "Episode 105 - The Battlefront of Alabasta! Rainbase, the City of Dreams!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/644ccb0288deb635cf8b1fe50fc39b891395450500_full.jpg"
+      },
+      {
+        "title": "Episode 104 - Luffy Vs. Vivi! the Tearful Vow to Put Friends On the Line!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/e8f3b5cb4318a51ac688c295e12cf75e1395450520_full.jpg"
+      },
+      {
+        "title": "Episode 103 - Spider's Cafe at 8 O'Clock! the Enemy Leaders Gather!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/a82b493a8e7a0dc459a5dbc735fb37681395450466_full.jpg"
+      },
+      {
+        "title": "Episode 102 - Ruins and Lost Ways! Vivi, Her Friends and the Country's Form!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/f1dd44434fa23d9807c57affc4bc145e1395450457_full.jpg"
+      },
+      {
+        "title": "Episode 101 - Showdown in a Heat Haze! Ace Vs. the Gallant Scorpion!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/b099e04520e6b0240a8dd19e827e3eb21395450437_full.jpg"
+      },
+      {
+        "title": "Episode 100 - Rebel Warrior Koza! the Dream Vowed to Vivi!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/c36f2878dd54b8b243cc4914ea98de2c1395450410_full.jpg"
+      },
+      {
+        "title": "Episode 99 - False Fortitude! Camu, Rebel Soldier at Heart!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/b728d30ea221f8f25c1f178f5998baa11394836376_full.jpg"
+      },
+      {
+        "title": "Episode 98 - Enter the Desert Pirates! the Men Who Live Freely!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/69687d03cc46ac10a1185bc7e4b567261394836327_full.jpg"
+      },
+      {
+        "title": "Episode 97 - Adventure in the Country of Sand! the Monsters That Live in the Scorching Land!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/9db0ea6f4b2b9af270a28e265cbc717c1394836633_full.jpg"
+      },
+      {
+        "title": "Episode 96 - Erumalu, the City of Green and the Kung Fu Dugongs!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/91d1b19ac66bcbdd4a46d8313aee02d41394836278_full.jpg"
+      },
+      {
+        "title": "Episode 95 - Ace and Luffy! Hot Emotions and Brotherly Bonds!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/319e4df12cb45d077fb6636c28ef705a1394836814_full.jpg"
+      },
+      {
+        "title": "Episode 94 - The Heroes' Reunion! His Name Is Fire Fist Ace!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/95c51c473c159ff872b70fd66130bd311394836164_full.jpg"
+      },
+      {
+        "title": "Episode 93 - Off to the Desert Kingdom! the Rain-Summoning Powder and the Rebel Army!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/4d0e70a1f7a1cfc7375e82c243a631571394835901_full.jpg"
+      },
+      {
+        "title": "Episode 92 - Alabasta's Hero and a Ballerina On the Ship!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/9e0b9a24e4a950b0747a91188a14ca3b1394835893_full.jpg"
+      },
+      {
+        "title": "Episode 91 - Goodbye Drum Island! I'm Going Out to Sea!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/f2af5caf9562ab077a8c8274af1238f11394835867_full.jpg"
+      },
+      {
+        "title": "Episode 90 - Hiriluk's Cherry Blossoms! Miracle in the Drum Rockies!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/6b30473fd853b6e7ea326fa1599b04381394835840_full.jpg"
+      },
+      {
+        "title": "Episode 89 - When the Kingdom's Rule Ends! the Flag of Faith Flies Forever!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/540b6e46cdd2c85139edaf125980f2631394835826_full.jpg"
+      },
+      {
+        "title": "Episode 88 - Zoan-type Devil Fruit! Chopper's Seven-form Transformation!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/ee5d997043bd977beb1a335724a5d45d1394836309_full.jpg"
+      },
+      {
+        "title": "Episode 87 - Fight Wapol's Crew! the Power of the Munch Munch Fruit!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/44c292d194c5359aac1439a1acf632831394837000_full.jpg"
+      },
+      {
+        "title": "Episode 86 - Hiriluk's Cherry Blossoms and the Will That Gets Carried On!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/a2c5dc028b9f743d767effb98f333a3c1394836424_full.jpg"
+      },
+      {
+        "title": "Episode 85 - An Outcast's Dream! Hiriluk the Quack!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/ad9c8880cb3ecca5f777c4d147319d501394835534_full.jpg"
+      },
+      {
+        "title": "Episode 84 - Blue-nosed Reindeer! Chopper's Secret!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/33afe207ae1bac47033eb4c756907d741394835507_full.jpg"
+      },
+      {
+        "title": "Episode 83 - The Island Where Snow Lives! Climb the Drum Rockies!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/8146ce892dbed30e5d50027d042d5cb41394835504_full.jpg"
+      },
+      {
+        "title": "Episode 82 - Dalton's Resolve! Wapol's Corps Land On the Island!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/6ff2554a171090cb05390399634f23ec1394835440_full.jpg"
+      },
+      {
+        "title": "Episode 81 - Are You Happy? the Doctor Called Witch!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/8991be1032c58a3697aee07b0bc7a0541394835517_full.jpg"
+      },
+      {
+        "title": "Episode 80 - An Island Without Doctors? Adventure in a Nameless Land!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/5c640c90a9ad1d34eb7d07e2aaf543151394836363_full.jpg"
+      },
+      {
+        "title": "Episode 79 - A Raid! the Tin Tyrant and Tin Plate Wapol!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/08b513f25d870df2fcf106de1a8012da1394835357_full.jpg"
+      },
+      {
+        "title": "Episode 78 - Nami's Sick? Beyond the Snow Falling On the Stars!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/806b64e4ef7006152f8c6ea8a29726931394836314_full.jpg"
+      },
+      {
+        "title": "Episode 77 - Farewell Giant Island! Head for Alabasta!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/b44e39d2d44e88c975d325b665db34271394835413_full.jpg"
+      },
+      {
+        "title": "Episode 76 - Time to Fight Back! Usopp's Quick Thinking and Fire Star!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/bdd85282f30723e2f63d1a66845f9cbc1394835379_full.jpg"
+      },
+      {
+        "title": "Episode 75 - A Hex On Luffy! Colors Trap!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/e4626db18cd70c89159ace1ee9b782ab1394835335_full.jpg"
+      },
+      {
+        "title": "Episode 74 - The Devilish Candle! Tears of Regret and Tears of Anger!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/8054d33928f8e5129f12c4e3e454f2f31394836151_full.jpg"
+      },
+      {
+        "title": "Episode 73 - Broggy's Bitter Tears of Victory! The Conclusion of Elbaf!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/dc594895cdb3449f251959e00b3f9bfd1394836457_full.jpg"
+      },
+      {
+        "title": "Episode 72 - Luffy Gets Angry! a Dirty Trick Violates the Sacred Duel!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/268239eb9946532461b897a121cfa7d71394835815_full.jpg"
+      },
+      {
+        "title": "Episode 71 - Huge Duel! the Giants Dorry and Broggy!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/d2607d6bf5162e5b15bfe7a75c9fac0d1394835138_full.jpg"
+      },
+      {
+        "title": "Episode 70 - An Ancient Island! the Shadow Hiding in Little Garden!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/9b0bf7c4335ac47971e6f83921f655eb1394835098_full.jpg"
+      },
+      {
+        "title": "Episode 69 - Coby and Helmeppo's Resolve! Vice-Admiral Garp's Parental Affection!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/5dc4a00f6feb264a6e0a28474bb375d21394835084_full.jpg"
+      },
+      {
+        "title": "Episode 68 - Try Hard, Coby! Coby and Helmeppo's Struggles in the Marines!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/56cb9c7d2df01e7e9f04ed310648dbc81394835109_full.jpg"
+      },
+      {
+        "title": "Episode 67 - Deliver Princess Vivi! the Luffy Pirates Set Sail!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/a1ab3f5d26709acb8ba7ad7b090dff071394835094_full.jpg"
+      },
+      {
+        "title": "Episode 66 - All-out Battle! Luffy Vs. Zoro, Mysterious Grand Duel!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/223b1f1232191077aa77f576e8b0f3281394835150_full.jpg"
+      },
+      {
+        "title": "Episode 65 - Explosion! the Three Swords Style! Zoro Vs. Baroque Works!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/38f9445371c77821a50c2f8fde474e601394835045_full.jpg"
+      },
+      {
+        "title": "Episode 64 - A Town That Welcomes Pirates? Setting Foot On Whisky Peak!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/7de0eb5a5516124eb90639b078e918f81394835887_full.jpg"
+      },
+      {
+        "title": "Episode 63 - A Promise Between Men! Luffy and the Whale Vow to Meet Again!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/4af5f85879ae184420238497ac9c34331394246618_full.jpg"
+      },
+      {
+        "title": "Episode 62 - The First Line of Defense? the Giant Whale Laboon Appears!",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/c99339b8763577e3dbde3011d470eef81394246915_full.jpg"
+      }
+    ],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Luffy Monkey"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b40-MNypXsxSRb1R.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Mayumi Tanaka"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95075-1qD4TeW1ON92.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Robin Nico"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b61-ywXUyyocEEqt.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Yuriko Yamaguchi"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95130-GoO41ve3YWQw.png"
+              }
+            },
+            {
+              "name": {
+                "full": "Yuuko Kobayashi"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95983-lqRFYTojbkRi.png"
+              }
+            },
+            {
+              "name": {
+                "full": "Anzu Nagai"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/16463.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Zoro Roronoa"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b62-S7oAeA9WInjV.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kazuya Nakai"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95123-54LrTiD9kGwY.jpg"
+              }
+            },
+            {
+              "name": {
+                "full": "Megumi Urawa"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101663-0ioQAduoHX8j.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Franky"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/n64-ChX6ZzHHjXqA.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kazuki Yao"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95131-TCVTgxb08tfE.png"
+              }
+            },
+            {
+              "name": {
+                "full": "Junko Noda"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95277-hcE9l52SPjNP.jpg"
+              }
+            },
+            {
+              "name": {
+                "full": "Subaru Kimura"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n107480-h2RgLXNP7hcj.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Sanji"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b305-6lisPmHtCnLT.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Hiroaki Hirata"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95125-NeFFiJupoDVj.png"
+              }
+            },
+            {
+              "name": {
+                "full": "Ikue Ootani"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95128-9YWpE1d2U8Sj.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Chopper Tony Tony"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b309-H64NhbJ2ywIQ.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Ikue Ootani"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95128-9YWpE1d2U8Sj.png"
+              }
+            },
+            {
+              "name": {
+                "full": "Kazue Ikura"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95420-or3epAZNwUdi.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 466,
+            "title": {
+              "english": "One Piece: Defeat the Pirate Ganzack!",
+              "romaji": "ONE PIECE: Taose! Kaizoku Ganzack"
+            },
+            "format": "OVA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx466-bVP54I7dCB2F.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 1094,
+            "title": {
+              "english": "One Piece: Umi no Heso no Daibouken-hen",
+              "romaji": "ONE PIECE TV Special: Umi no Heso no Daibouken-hen"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1094-H3YFJ1TR0ZZi.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 1237,
+            "title": {
+              "english": "One Piece Special: Open Upon the Great Sea! A Father's Huge, HUGE Dream!",
+              "romaji": "ONE PIECE: Oounabara ni Hirake! Dekkai Dekkai Chichi no Yume!"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/1237.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 1238,
+            "title": {
+              "english": "One Piece Special: Protect! The Last Great Performance",
+              "romaji": "ONE PIECE: Mamore! Saigo no Oobutai"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1238-Rf2wqBrCwgvO.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 2020,
+            "title": {
+              "english": "One Piece Special: The Detective Memoirs of Chief Straw Hat Luffy",
+              "romaji": "ONE PIECE: Nenmatsu Tokubetsu Kikaku! Mugiwara no Luffy Oyabun Torimonochou"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/2020.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 2386,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE: Yume no Soccer Ou!"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/2386-NQQkq1taHJ08.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 2490,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE: Mezase! Kaizoku Yakyuu Ou"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/2490-AL4WmnCJ5zvE.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 12001,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE 3D: Gekisou! Trap Coaster"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx12001-XX0NNNfaKZ3e.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 16239,
+            "title": {
+              "english": "One Piece: Episode of Luffy - Hand Island Adventure",
+              "romaji": "ONE PIECE: Episode of Luffy - Hand Island no Bouken"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b16239-XzoVjd7JK8xJ.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 16468,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE FILM: Z - GLORIOUS ISLAND"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b16468-pMKFwfY8lYZX.png"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 15323,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE: Episode of Nami - Koukaishi no Namida to Nakama no Kizuna"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/15323.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 19123,
+            "title": {
+              "english": "One Piece: Episode of Merry - The Tale of One More Friend",
+              "romaji": "ONE PIECE: Episode of Merry - Mou Hitori no Nakama no Monogatari"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx19123-leET1CrSJknT.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 20835,
+            "title": {
+              "english": "One Piece 3D2Y: Overcome Ace’s Death! Luffy’s Vow to his Friends",
+              "romaji": "ONE PIECE \"3D2Y\": Ace no shi wo Koete! Luffy Nakama to no Chikai"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20835-QVV6LpJlqe1A.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 21230,
+            "title": {
+              "english": "One Piece - Episode of Sabo: Bond of Three Brothers - A Miraculous Reunion and an Inherited Will",
+              "romaji": "ONE PIECE: Episode of Sabo - 3-Kyoudai no Kizuna Kiseki no Saikai to Uketsugareru Ishi"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21230-rfoUZud1Jn0L.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 21485,
+            "title": {
+              "english": "One Piece: Adventure of Nebulandia",
+              "romaji": "ONE PIECE: Adventure of Nebulandia"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/21485-KR1sv4rYSe6V.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 21831,
+            "title": {
+              "english": "One Piece: Heart of Gold",
+              "romaji": "ONE PIECE: Heart of Gold"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21831-qj5IKYiPOupF.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 99302,
+            "title": {
+              "english": "One Piece: Episode of East Blue",
+              "romaji": "ONE PIECE: Episode of East Blue - Luffy to 4-nin no Nakama no Daibouken"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx99302-b40WIhc5dylo.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 459,
+            "title": {
+              "english": "ONE PIECE: The Movie",
+              "romaji": "ONE PIECE (Movie)"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx459-Ivw65mUXackh.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 460,
+            "title": {
+              "english": "One Piece: Clockwork Island Adventure",
+              "romaji": "ONE PIECE: Nejimaki-jima no Bouken"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx460-p9HObfGUhWn0.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 461,
+            "title": {
+              "english": "One Piece: Chopper’s Kingdom on the Island of Strange Animals",
+              "romaji": "ONE PIECE: Chinjuu-jima no Chopper Oukoku"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx461-DC9fMDl3AaK1.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 462,
+            "title": {
+              "english": "One Piece The Movie: The Dead End Adventure",
+              "romaji": "ONE PIECE THE MOVIE: Dead End no Bouken"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx462-Ig8zfdsFWcql.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 463,
+            "title": {
+              "english": "One Piece: The Curse of the Sacred Sword",
+              "romaji": "ONE PIECE: Norowareta Seiken"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx463-QDnETPoHp9oD.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 464,
+            "title": {
+              "english": "One Piece: Baron Omatsuri and the Secret Island",
+              "romaji": "ONE PIECE THE MOVIE: Omatsuri Danshaku to Himitsu no Shima"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx464-g4wcZPjbhY5j.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 465,
+            "title": {
+              "english": "One Piece: Mega Mecha Soldier of Karakuri Castle",
+              "romaji": "ONE PIECE THE MOVIE: Karakuri-jou no Mecha Kyohei"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx465-qSRr0MKYhS0I.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 2107,
+            "title": {
+              "english": "One Piece: The Desert Princess and the Pirates, Adventures in Alabasta",
+              "romaji": "ONE PIECE: Episode of Alabasta - Sabaku no Oujo to Kaizoku-tachi"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2107-H8bRuRRbhCIJ.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 3848,
+            "title": {
+              "english": "One Piece: Episode Of Chopper +: The Miracle Winter Cherry Blossom",
+              "romaji": "ONE PIECE THE MOVIE: Episode of Chopper Plus - Fuyu ni Saku, Kiseki no Sakura"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx3848-SCnYGTn34Llt.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 4155,
+            "title": {
+              "english": "One Piece Film: Strong World",
+              "romaji": "ONE PIECE FILM: STRONG WORLD"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx4155-P5TDf6t6qFwX.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 9999,
+            "title": {
+              "english": "One Piece 3D: Mugiwara Chase",
+              "romaji": "ONE PIECE 3D: Mugiwara Chase"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx9999-2icUDMDtpH2L.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 12859,
+            "title": {
+              "english": "One Piece Film: Z",
+              "romaji": "ONE PIECE FILM: Z"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx12859-uQFENDPzMWz6.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 21335,
+            "title": {
+              "english": "One Piece Film: Gold",
+              "romaji": "ONE PIECE FILM: GOLD"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx21335-XsXdE0AeOkkZ.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 96427,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE: Loguetown-hen"
+            },
+            "format": "NOVEL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx96427-XiDc44cTlf29.png"
+            }
+          }
+        },
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 30013,
+            "title": {
+              "english": "One Piece",
+              "romaji": "ONE PIECE"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30013-BeslEMqiPhlk.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 101918,
+            "title": {
+              "english": "One Piece: Episode of Skypiea",
+              "romaji": "ONE PIECE: Episode of Sorajima"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101918-3uyCYHw1syki.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 8740,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE FILM: STRONG WORLD - EPISODE:0"
+            },
+            "format": "OVA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b8740-oZajT3brPn7b.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 105143,
+            "title": {
+              "english": "One Piece: Stampede",
+              "romaji": "ONE PIECE STAMPEDE"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx105143-5uBDmhvMr6At.png"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 102639,
+            "title": {
+              "english": null,
+              "romaji": "Nissan SERENA × One Piece: Sennyuu Sauzando Sanii-gou"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx102639-AjxqMLkusd2Y.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 106492,
+            "title": {
+              "english": null,
+              "romaji": "Kyutai Panic Adventure!"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b106492-ciLSI5nTJsV7.png"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 106572,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE: Episode of Alabasta - Sabaku no Oujo to Kaizoku-tachi"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/n106572-k1gqIsDcqGaV.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 107110,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE: Cry heart"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/n107110-pF0sMxDe3aLi.png"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 107256,
+            "title": {
+              "english": null,
+              "romaji": "Kyutai Panic Adventure Returns!!!"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b107256-Pvgk6VnCmMZq.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 2385,
+            "title": {
+              "english": "One Piece: Django's Dance Carnival",
+              "romaji": "ONE PIECE: Nejimaki-jima no Bouken - Jango no Dance Carnival"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx2385-06iBj9aNIadt.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 101099,
+            "title": {
+              "english": null,
+              "romaji": "HUNGRY DAYS: Aoharu ka yo."
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b101099-3AoCbJWTj2cV.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 21880,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE FILM: GOLD - episode 0 711ver."
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx21880-uxsZ880LXSdY.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "ALTERNATIVE",
+          "node": {
+            "id": 5252,
+            "title": {
+              "english": "One Piece: Romance Dawn Story",
+              "romaji": "ONE PIECE: ROMANCE DAWN STORY"
+            },
+            "format": "OVA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/5252.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 30793,
+            "title": {
+              "english": "Wanted! Eiichiro Oda Before One Piece",
+              "romaji": "WANTED! Oda Eiichiro Tanpenshuu"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30793-Zca4SIWG5j8e.png"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 113308,
+            "title": {
+              "english": null,
+              "romaji": "Kinen Satsuei"
+            },
+            "format": "MUSIC",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx113308-u6wWW3d01DSt.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 114761,
+            "title": {
+              "english": null,
+              "romaji": "A-RA-SHI : Reborn"
+            },
+            "format": "MUSIC",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b114761-C2xOMuA44zKY.png"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 10033,
+            "title": {
+              "english": null,
+              "romaji": "Toriko"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx10033-V7xnlgAVtaVR.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 813,
+            "title": {
+              "english": "Dragon Ball Z",
+              "romaji": "Dragon Ball Z"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx813-ZhnFNOeCU5dQ.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 126649,
+            "title": {
+              "english": "The Great Tongari Island Treasure Hunting Adventure",
+              "romaji": "Tokyo One Piece Tower: Tongari Shima no Dai Hihou"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b126649-sbuKTAghtsln.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 134184,
+            "title": {
+              "english": "Romance Dawn",
+              "romaji": "Romance Dawn"
+            },
+            "format": "ONE_SHOT",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx134184-25CEkbRJEzXB.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 141902,
+            "title": {
+              "english": "One Piece Film: Red",
+              "romaji": "ONE PIECE FILM: RED"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx141902-fTyoTk8F8qOl.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 143293,
+            "title": {
+              "english": "One Piece: Annecy Festival 60th Anniversary",
+              "romaji": "One Piece: Annecy Festival 60th Anniversary"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx143293-1ngwckHDsK95.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "PREQUEL",
+          "node": {
+            "id": 167404,
+            "title": {
+              "english": "MONSTERS: 103 Mercies Dragon Damnation",
+              "romaji": "MONSTERS: Ippaku Sanjou Hiryuu Jigoku"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx167404-QMZJVARntkbv.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "ALTERNATIVE",
+          "node": {
+            "id": 171630,
+            "title": {
+              "english": "THE ONE PIECE",
+              "romaji": "THE ONE PIECE"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx171630-JDUHqR6V2prg.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 177475,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE×KAWAISOUNI! Kono Boushi wo Omae ni Azukeru"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx177475-8HlvUgopoH0S.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 182469,
+            "title": {
+              "english": "ONE PIECE FAN LETTER",
+              "romaji": "ONE PIECE FAN LETTER"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx182469-JQ808NBPxmgn.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 183423,
+            "title": {
+              "english": "One Piece Log: Fish-Man Island Saga",
+              "romaji": "ONE PIECE: Gyojin Tou-hen"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx183423-6Iiu194UDxD0.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 187225,
+            "title": {
+              "english": null,
+              "romaji": "LOS ANGELES LAKERS x ONE PIECE"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx187225-H0ppAOkOYMxM.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 188668,
+            "title": {
+              "english": null,
+              "romaji": "Koisuru ONE PIECE"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx188668-rOB7rkgOz89w.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 197178,
+            "title": {
+              "english": "ONE PIECE HEROINES",
+              "romaji": "ONE PIECE HEROINES"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx197178-Ui8PY9HQbNgu.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 187380,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE: Original Episode/Luffy, Law"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx187380-RZmxpJyB3A6Y.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SPIN_OFF",
+          "node": {
+            "id": 204432,
+            "title": {
+              "english": null,
+              "romaji": "CHOPPER's"
+            },
+            "format": "TV_SHORT",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx204432-h8U4bVnSU6bM.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 215855,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE FILM: GOD VALLEY"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx215855-7eNLZc0JZZZb.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 215856,
+            "title": {
+              "english": null,
+              "romaji": "ONE PIECE FILM: BAAD"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b215856-0V3mzYbhODqZ.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 16498,
+    "title": {
+      "romaji": "Shingeki no Kyojin",
+      "english": "Attack on Titan",
+      "native": "進撃の巨人"
+    },
+    "format": "TV",
+    "status": "FINISHED",
+    "episodes": 25,
+    "duration": 24,
+    "season": "SPRING",
+    "seasonYear": 2013,
+    "averageScore": 85,
+    "popularity": 1092360,
+    "genres": [
+      "Action",
+      "Drama",
+      "Fantasy",
+      "Mystery"
+    ],
+    "description": "Several hundred years ago, humans were nearly exterminated by titans. Titans are typically several stories tall, seem to have no intelligence, devour human beings and, worst of all, seem to do it for the pleasure rather than as a food source. A small percentage of humanity survived by walling themselves in a city protected by extremely high walls, even taller than the biggest of titans.<br><br>\r\nFlash forward to the present and the city has not seen a titan in over 100 years. Teenage boy Eren and his foster sister Mikasa witness something horrific as the city walls are destroyed by a colossal titan that appears out of thin air. As the smaller titans flood the city, the two kids watch in horror as their mother is eaten alive. Eren vows that he will murder every single titan and take revenge for all of mankind.<br><br>\r\n(Source: MangaHelpers)",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx16498-buvcRTBx4NSm.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16498-buvcRTBx4NSm.jpg",
+      "color": "#f1a143"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "WIT STUDIO"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [
+      {
+        "title": "Episode 1 - To You, 2,000 Years in the Future -The Fall of Zhiganshina (1)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/b199406edeebc19a7f4e4412d6e1dfcc1365964779_full.jpg"
+      },
+      {
+        "title": "Episode 2 - That Day - The Fall of Zhiganshina (2)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/b9fbee83c6c9a6353383a36b81d861211365965650_full.jpg"
+      },
+      {
+        "title": "Episode 3 - A Dim Light in the Darkness of Despair - Humanity Rises Again (1)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/c7b6627f8880562f34268096f9c55c051366564160_full.jpg"
+      },
+      {
+        "title": "Episode 4 - Night of the Graduation Ceremony - Humanity Rises Again (2)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/941f10ee007bd7a2704d00dfb460c8fa1367145015_full.jpg"
+      },
+      {
+        "title": "Episode 5 - First Battle - Battle of Trost (1)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/cc56e86eb68f3afde55d62e008fddb441367805554_full.jpg"
+      },
+      {
+        "title": "Episode 6 - The World the Girl Saw - Battle for Trost (2)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/0b9d827f813bd0f5b934721b7cce37d31368457914_full.jpg"
+      },
+      {
+        "title": "Episode 7 - The Small Blade - The Battle for Trost (3)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/adea712fbf73a3096ace5c4bcfb94ab71368954327_full.jpg"
+      },
+      {
+        "title": "Episode 8 - Hearing the Heartbeat - The Battle for Trost (4)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/35c4c2b8bb74d8ee888aeff5a90e911c1369526858_full.jpg"
+      },
+      {
+        "title": "Episode 9 - Where the Left Arm Went  - The Battle for Trost (5)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/dbe188f8378a1fbeb6bd75dca5f4833d1370123553_full.jpg"
+      },
+      {
+        "title": "Episode 10 - Response - The Battle for Trost (6)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/d817405dd8bb881c6cbea6bfaff591c21370729401_full.jpg"
+      },
+      {
+        "title": "Episode 11 - Icon - The Battle for Trost (7)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/d178c066f3340c55c1f77f777f9082fd1371318103_full.jpg"
+      },
+      {
+        "title": "Episode 12 - Wound - The Battle for Trost (8)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/6401b828d7db85669e185d115fa102a41371935223_full.jpg"
+      },
+      {
+        "title": "Episode 13 - Primal Desires - The Battle for Trost (9)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/69349336c3ef4817e40d7f4b99bee4e51372540942_full.jpg"
+      },
+      {
+        "title": "Episode 14 - Still Can't See - Night Before the Counteroffensive (1)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/94536ae32c4df9f96d8d8194c674c45d1373752009_full.jpg"
+      },
+      {
+        "title": "Episode 15 - Special Ops Squad - Night Before the Counteroffensive (2)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/745d6f6f240ffc99cc08f4f4d52f6e0b1374356790_full.jpg"
+      },
+      {
+        "title": "Episode 16 - What Should Be Done - Night Before the Counteroffensive (3)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/91e17edd483923b330428ac5de39796d1374964414_full.jpg"
+      },
+      {
+        "title": "Episode 17 - Female Titan - 57th Expedition Beyond the Walls (1)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/af666f0f1d7dac4aea8fd7b548419e001375570078_full.jpg"
+      },
+      {
+        "title": "Episode 18 - Forest of Giant Trees - 57th Expedition Beyond the Walls (2)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/96361bbd829a6ba6aa8d7e803b18ef3e1376169742_full.jpg"
+      },
+      {
+        "title": "Episode 19 - Bite - 57th Expedition Beyond the Walls (3)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/fbb4f7f661b9fe2e169bde507c96df441376778966_full.jpg"
+      },
+      {
+        "title": "Episode 20 - Erwin Smith - 57th Expedition Beyond the Walls (4)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/d6f7322acdd63ccc27387feea0fd8a661377384263_full.jpg"
+      },
+      {
+        "title": "Episode 21 - Crushing Blow - 57th Expedition Beyond the Walls (5)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/554197194719955e2f746fc300540f321377988494_full.jpg"
+      },
+      {
+        "title": "Episode 22 - The Defeated - 57th Expedition Beyond the Walls (6)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/350c8f1fddd535e04cfb4b29b4e3ab751378592642_full.jpg"
+      },
+      {
+        "title": "Episode 23 - Smile - Raid on Stohess District (1)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/5c2122871212f063628d60a0280568bf1379190681_full.jpg"
+      },
+      {
+        "title": "Episode 24 - Mercy - Raid on Stohess District (2)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/83697a20a24c8d623cba002043e8e5241379794821_full.jpg"
+      },
+      {
+        "title": "Episode 25 - The Wall - Raid on Stohess District (3)",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/09379010a52b6c46c3e8fd0939974a071380395420_full.jpg"
+      }
+    ],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Mikasa Ackerman"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b40881-F3gr1PkreDvj.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Yui Ishikawa"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100142-k6RP0HzXffUG.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Eren Yeager"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b40882-dsj7IP943WFF.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Yuuki Kaji"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95672-T33YV7yCDKnL.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Armin Arlert"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b46494-g7xYYuBtYPnO.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Marina Inoue"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95158-OLhgs8zv5xsp.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Levi"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b45627-CR68RyZmddGG.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Hiroshi Kamiya"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95118-oOElrn1aSaiC.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Sasha Blouse"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b45887-QPtJH0KwqthW.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Yuu Kobayashi"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95034-AwobjrcmkMi9.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Reiner Braun"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b46484-P6A2GjNQn49F.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Yoshimasa Hosoya"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n100626-bH8eZ0wv3HYX.jpg"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 53390,
+            "title": {
+              "english": "Attack on Titan",
+              "romaji": "Shingeki no Kyojin"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx53390-1RsuABC34P9D.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "ALTERNATIVE",
+          "node": {
+            "id": 20691,
+            "title": {
+              "english": "Attack on Titan Part I: Crimson Bow and Arrow",
+              "romaji": "Shingeki no Kyojin Zenpen: Guren no Yumiya"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20691-dnv0rkpbgBDJ.png"
+            }
+          }
+        },
+        {
+          "relationType": "ALTERNATIVE",
+          "node": {
+            "id": 20692,
+            "title": {
+              "english": "Attack on Titan Part II: Wings of Freedom",
+              "romaji": "Shingeki no Kyojin Kouhen: Jiyuu no Tsubasa"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20692-fSDEpfDtDg9u.png"
+            }
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 20958,
+            "title": {
+              "english": "Attack on Titan Season 2",
+              "romaji": "Shingeki no Kyojin Season 2"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20958-HuFJyr54Mmir.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SPIN_OFF",
+          "node": {
+            "id": 21281,
+            "title": {
+              "english": "Attack on Titan: Junior High",
+              "romaji": "Shingeki! Kyojin Chuugakkou"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b21281-GwCKcZii6fVf.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 18397,
+            "title": {
+              "english": "Attack on Titan OVA",
+              "romaji": "Shingeki no Kyojin OVA"
+            },
+            "format": "OVA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx18397-AnpwhLkSjYL1.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SUMMARY",
+          "node": {
+            "id": 119113,
+            "title": {
+              "english": "Attack on Titan ~Chronicle~",
+              "romaji": "Shingeki no Kyojin: Chronicle"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx119113-IzVI5oZ0og8O.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "PREQUEL",
+          "node": {
+            "id": 20811,
+            "title": {
+              "english": "Attack on Titan: No Regrets",
+              "romaji": "Shingeki no Kyojin Gaiden: Kuinaki Sentaku"
+            },
+            "format": "OVA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20811-IvXLdxZkYNcP.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 99634,
+            "title": {
+              "english": "Attack on Titan: Lost Girls",
+              "romaji": "Shingeki no Kyojin: LOST GIRLS"
+            },
+            "format": "OVA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/nx99634-9u4hdvWwmC2s.png"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 19391,
+            "title": {
+              "english": "Attack on Titan Picture Drama",
+              "romaji": "Shingeki no Kyojin: Chimi Kyara Gekijou - Tondeke! Kunren Heidan"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/19391.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 143391,
+            "title": {
+              "english": null,
+              "romaji": "Chiyuki no Fashion Check"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx143391-iFj8UKciDab3.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 127230,
+    "title": {
+      "romaji": "Chainsaw Man",
+      "english": "Chainsaw Man",
+      "native": "チェンソーマン"
+    },
+    "format": "TV",
+    "status": "FINISHED",
+    "episodes": 12,
+    "duration": 25,
+    "season": "FALL",
+    "seasonYear": 2022,
+    "averageScore": 83,
+    "popularity": 664414,
+    "genres": [
+      "Action",
+      "Drama",
+      "Horror",
+      "Supernatural"
+    ],
+    "description": "Denji is a teenage boy living with a Chainsaw Devil named Pochita. Due to the debt his father left behind, he has been living a rock-bottom life while repaying his debt by harvesting devil corpses with Pochita.<br><br>\nOne day, Denji is betrayed and killed. As his consciousness fades, he makes a contract with Pochita and gets revived as \"Chainsaw Man\" — a man with a devil's heart.<br>\n<br>\n(Source: Crunchyroll)",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx127230-DdP4vAdssLoz.png",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx127230-DdP4vAdssLoz.png",
+      "color": "#6b1a1a"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/127230-o8IRwCGVr9KW.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "MAPPA"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Denji"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b130102-FO1VHNnEnLlB.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kikunosuke Toya"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n284463-w0qcBQXvlz3Z.png"
+              }
+            },
+            {
+              "name": {
+                "full": "Marina Inoue"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95158-OLhgs8zv5xsp.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Power"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b137079-6yLEUYR3bmpr.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Fairouz Ai"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n133625-YpEgKD7flV2S.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Makima"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b137080-UHcynYNjb5ZU.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Tomori Kusunoki"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n124923-SQtqIQeicb7f.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Aki Hayakawa"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b137081-TSrUR3mUJL6r.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Shougo Sakata"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n158510-QDmd7dD9Rg89.jpg"
+              }
+            },
+            {
+              "name": {
+                "full": "Ayumu Murase"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n110919-zz5dq39kyzNC.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Yuutarou Kurose"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b144592-pUY67nacCeud.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kengo Kawanishi"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n110877-8mqVadVTaFl4.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Kishibe"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b144593-hdCTT9t54z0s.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kenjirou Tsuda"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95591-WQGdD3ubbeoq.jpg"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 105778,
+            "title": {
+              "english": "Chainsaw Man",
+              "romaji": "Chainsaw Man"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx105778-euxXZEIfDY2u.png"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 155884,
+            "title": {
+              "english": "Time Left",
+              "romaji": "Zanki"
+            },
+            "format": "MUSIC",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx155884-de56FQIRJbYQ.png"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 156809,
+            "title": {
+              "english": "tablet",
+              "romaji": "Jouzai"
+            },
+            "format": "MUSIC",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx156809-cX9KeZiYfyCJ.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 157173,
+            "title": {
+              "english": "In the Back Room",
+              "romaji": "In the Back Room"
+            },
+            "format": "MUSIC",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx157173-aScmol1FyXOD.png"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 157349,
+            "title": {
+              "english": "Rendezvous",
+              "romaji": "Dainouteki na Rendezvous"
+            },
+            "format": "MUSIC",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx157349-U94BUhh0KHFK.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 159110,
+            "title": {
+              "english": "Fight Song",
+              "romaji": "Fight Song"
+            },
+            "format": "MUSIC",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b159110-h47FGDUBilAy.png"
+            }
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 171627,
+            "title": {
+              "english": "Chainsaw Man – The Movie: Reze Arc",
+              "romaji": "Chainsaw Man: Reze-hen"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx171627-ZN9D7P46yHnw.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 198726,
+            "title": {
+              "english": "Chainsaw Days",
+              "romaji": "Chainsaw Biyori"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx198726-ys3lfvQfwBTM.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 142770,
+    "title": {
+      "romaji": "Suzume no Tojimari",
+      "english": "Suzume",
+      "native": "すずめの戸締まり"
+    },
+    "format": "MOVIE",
+    "status": "FINISHED",
+    "episodes": 1,
+    "duration": 121,
+    "season": "FALL",
+    "seasonYear": 2022,
+    "averageScore": 81,
+    "popularity": 210538,
+    "genres": [
+      "Adventure",
+      "Fantasy",
+      "Mystery",
+      "Supernatural"
+    ],
+    "description": "The story follows Suzume, a 17-year-old girl from a quiet Kyushu town who meets a young man looking for a door. They find a door within ruins in the mountain, and Suzume opens it. Soon, more doors begin to open around Japan, bringing disasters from the other side. The film depicts Suzume's liberation and growth, as she closes the doors that are causing disaster.<br>\n<br>\n(Source: Anime News Network)",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx142770-dDaDIRnsv5jN.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx142770-dDaDIRnsv5jN.jpg",
+      "color": "#43bbe4"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/142770-YgESt2HJXlNg.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "CoMix Wave"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [
+      {
+        "title": "Suzume",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/0e8dea5db5de9da57be99a26911594411700155638_full.jpg"
+      }
+    ],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Suzume Iwato"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b259510-59wuAsKvY2wW.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Akari Miura"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n315399-MjQVVwLQrRHf.png"
+              }
+            },
+            {
+              "name": {
+                "full": "Nanoka Hara"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n281127-xqhaJzYNeZeO.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Souta Munakata"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b284260-lXeBzrA6ZchP.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Hokuto Matsumura"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n286953-RvSn4yCbkkrj.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Daijin"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b284261-2m1iJLNCFjed.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "An Yamane"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n302562-oVA0rs282QIC.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Tamaki Iwato"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b288384-PNOiHHPWu6q6.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Eri Fukatsu"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n265919-lwWXCOihLFhl.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Minoru Okabe"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b288385-eU3RKqqd4lmx.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Shouta Sometani"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n135607-xb0rhtf1hHAp.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Rumi Ninomiya"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b288386-jyefDIUWxFu0.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Sairi Itou"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n149679-Yy6p3sXHPm6m.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 156544,
+            "title": {
+              "english": "Suzume",
+              "romaji": "Suzume no Tojimari"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx156544-4lPdI4VFmi1L.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 166058,
+            "title": {
+              "english": null,
+              "romaji": "Big Mac® to, Susume!"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/b166058-9mRUxelMXOLj.png"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 21519,
+    "title": {
+      "romaji": "Kimi no Na wa.",
+      "english": "Your Name.",
+      "native": "君の名は。"
+    },
+    "format": "MOVIE",
+    "status": "FINISHED",
+    "episodes": 1,
+    "duration": 107,
+    "season": "SUMMER",
+    "seasonYear": 2016,
+    "averageScore": 86,
+    "popularity": 737516,
+    "genres": [
+      "Drama",
+      "Romance",
+      "Supernatural"
+    ],
+    "description": "Mitsuha Miyamizu, a high school girl, yearns to live the life of a boy in the bustling city of Tokyo—a dream that stands in stark contrast to her present life in the countryside. Meanwhile in the city, Taki Tachibana lives a busy life as a high school student while juggling his part-time job and hopes for a future in architecture.<br>\n<br>\nOne day, Mitsuha awakens in a room that is not her own and suddenly finds herself living the dream life in Tokyo—but in Taki's body! Elsewhere, Taki finds himself living Mitsuha's life in the humble countryside. In pursuit of an answer to this strange phenomenon, they begin to search for one another.<br>\n<br>\n<i>Kimi no Na wa.</i> revolves around Mitsuha and Taki's actions, which begin to have a dramatic impact on each other's lives, weaving them into a fabric held together by fate and circumstance.<br>\n<br>\n(Source: MAL Rewrite)",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx21519-SUo3ZQuCbYhJ.png",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21519-SUo3ZQuCbYhJ.png",
+      "color": "#0da1e4"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/21519-1ayMXgNlmByb.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "CoMix Wave"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [
+      {
+        "title": "Your Name.",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/0fffaee7712406fb5dcebb4d6e1805fc1660866426_full.jpg"
+      },
+      {
+        "title": "Episode 1 - your name.",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/ce4001b091149df6a34f565657c61f561765651420_full.jpg"
+      }
+    ],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Mitsuha Miyamizu"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b121514-MGI7JRluscpz.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Mone Kamishiraishi"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n121515-RA4atoxdBxD1.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Taki Tachibana"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b121516-kuPVJLNsH5uE.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Ryuunosuke Kamiki"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95947-tFFSGE4ErP8B.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Yukari Yukino"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/n79465-9RmwiUdbYlo9.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kana Hanazawa"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95185-x8ZYvtN7SegC.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Tsukasa Fujii"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/121517-JHgyJZkaxYiW.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Nobunaga Shimazaki"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n105989-96etzH1dLNug.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Yotsuha Miyamizu"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/121518-wB61TbuDbqOc.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kanon Tani"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/121519-8qcIFTMqHNB6.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Hitoha Miyamizu"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/121520-UQ3c0qMgX6OJ.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Etsuko Ichihara"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/12070.jpg"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "CHARACTER",
+          "node": {
+            "id": 97962,
+            "title": {
+              "english": null,
+              "romaji": "Suntory Minami Alps no Tennen Mizu"
+            },
+            "format": "SPECIAL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/97962-3rBcawJt63sG.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 97337,
+            "title": {
+              "english": "your name.",
+              "romaji": "Kimi no Na wa."
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx97337-aotf0vw3Ta1F.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 97789,
+            "title": {
+              "english": "your name. Another Side: Earthbound",
+              "romaji": "Kimi no Na wa. Another Side: Earthbound"
+            },
+            "format": "NOVEL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx97789-AIkhgBrelomp.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 106286,
+            "title": {
+              "english": "Weathering With You",
+              "romaji": "Tenki no Ko"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx106286-5COcpd0J9VbL.png"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 16782,
+            "title": {
+              "english": "The Garden of Words",
+              "romaji": "Kotonoha no Niwa"
+            },
+            "format": "MOVIE",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx16782-qpFGk18UqaHn.jpg"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 101348,
+    "title": {
+      "romaji": "VINLAND SAGA",
+      "english": "Vinland Saga",
+      "native": "ヴィンランド・サガ"
+    },
+    "format": "TV",
+    "status": "FINISHED",
+    "episodes": 24,
+    "duration": 24,
+    "season": "SUMMER",
+    "seasonYear": 2019,
+    "averageScore": 87,
+    "popularity": 568904,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Drama"
+    ],
+    "description": "Thorfinn is son to one of the Vikings' greatest warriors, but when his father is killed in battle by the mercenary leader Askeladd, he swears to have his revenge. Thorfinn joins Askeladd's band in order to challenge him to a duel, and ends up caught in the middle of a war for the crown of England.\n<br><br>\n(Source: Kodansha USA)",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx101348-2fhDFPCuMNiz.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx101348-2fhDFPCuMNiz.jpg",
+      "color": "#f16b5d"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/101348-pivKKffCAwAY.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "WIT STUDIO"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Thorfinn Karlsefni"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b10138-zOPrka0ddZOR.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Shizuka Ishigami"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n118738-60gKflxjl80c.png"
+              }
+            },
+            {
+              "name": {
+                "full": "Yuuto Uemura"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n118498-6YvZZS0HM2qD.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Askeladd"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b13020-ZdiYlNmpRUNS.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Maki Kawase"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n127542-rHFIx0NCHfsU.png"
+              }
+            },
+            {
+              "name": {
+                "full": "Chiaki Kobayashi"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n133507-oT1bd4Gax1Qg.jpg"
+              }
+            },
+            {
+              "name": {
+                "full": "Naoya Uchida"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95338-hoqbedi0LHZf.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Canute Svenson"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b17438-NwyOSMxycmck.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kenshou Ono"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95819-O4fosAY0a1Ml.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Thors Snorresson"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b13021-XJAVDHwMWek2.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Kenichirou Matsuda"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n105273-asextl049B2s.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Thorkell"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b17440-XvYe5JY862ZT.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Akio Ootsuka"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95146-T6IEmqXW3xUN.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Bjorn"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b19485-GqL2A0NKp3Tf.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Hiroki Yasumoto"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95025-LGHr4VufmfCc.jpg"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 30642,
+            "title": {
+              "english": "Vinland Saga",
+              "romaji": "Vinland Saga"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30642-0mjRDkf4THpo.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 136430,
+            "title": {
+              "english": "Vinland Saga Season 2",
+              "romaji": "VINLAND SAGA SEASON 2"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx136430-gsBsJjA7hGh9.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "OTHER",
+          "node": {
+            "id": 145902,
+            "title": {
+              "english": null,
+              "romaji": "Ponkotsuland Saga"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx145902-cmWr1J4UhyNG.jpg"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 161645,
+    "title": {
+      "romaji": "Kusuriya no Hitorigoto",
+      "english": "The Apothecary Diaries",
+      "native": "薬屋のひとりごと"
+    },
+    "format": "TV",
+    "status": "FINISHED",
+    "episodes": 24,
+    "duration": 23,
+    "season": "FALL",
+    "seasonYear": 2023,
+    "averageScore": 87,
+    "popularity": 354871,
+    "genres": [
+      "Drama",
+      "Mystery"
+    ],
+    "description": "Maomao lived a peaceful life with her apothecary father. Until one day, she’s sold as a lowly servant to the emperor’s palace. But she wasn’t meant for a compliant life among royalty. So when imperial heirs fall ill, she decides to step in and find a cure! This catches the eye of Jinshi, a handsome palace official who promotes her. Now, she’s making a name for herself solving medical mysteries!\n<br><br>\n(Source: Crunchyroll)",
+    "coverImage": {
+      "extraLarge": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx161645-QLbzHXiYRgV2.jpg",
+      "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx161645-QLbzHXiYRgV2.jpg",
+      "color": "#f1865d"
+    },
+    "bannerImage": "https://s4.anilist.co/file/anilistcdn/media/anime/banner/161645-oqzTZYIvviWI.jpg",
+    "studios": {
+      "nodes": [
+        {
+          "name": "OLM"
+        },
+        {
+          "name": "TOHO animation STUDIO"
+        }
+      ]
+    },
+    "nextAiringEpisode": null,
+    "streamingEpisodes": [
+      {
+        "title": "Episode 48 - The Beginning",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/684f1e23301186ac476d81dccfcf0d9f1751641470_full.jpg"
+      },
+      {
+        "title": "Episode 47 - The Shi Clan",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/e3c0ecacad4d061e52f12e9dc7a92e3f1751029483_full.jpg"
+      },
+      {
+        "title": "Episode 46 - Royal Guard",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/6f5547c8cf0bf16af678f001f4b76ef91749828530_full.jpg"
+      },
+      {
+        "title": "Episode 45 - Taibon",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/04a6ed5db2e73d5d4cc406ade92edb471749226051_full.jpg"
+      },
+      {
+        "title": "Episode 44 - The Stronghold",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/4855905bceedac06455b5b63a4d9b9381748623687_full.jpg"
+      },
+      {
+        "title": "Episode 43 - Festival",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/8c4b27c06b3ec17a0f39dfccef8bd7e41748017056_full.jpg"
+      },
+      {
+        "title": "Episode 42 - Lantern Plant",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/7058956511c24ea6948c928ee38f86411746806897_full.jpg"
+      },
+      {
+        "title": "Episode 41 - Fox Village",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/2dcdaa962da3cd25a33916216add5b541746199755_full.jpg"
+      },
+      {
+        "title": "Episode 40 - Festering Resentment",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/de5892a568267d7e29dd7495df6d72401745592100_full.jpg"
+      },
+      {
+        "title": "Episode 39 - Ice",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/07a1d7b71fae297e02a34d1de3211c231744989687_full.jpg"
+      },
+      {
+        "title": "Episode 38 - The Dancing Ghost",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/23b2f1547473283035ff16100961cbe21744388803_full.jpg"
+      },
+      {
+        "title": "Episode 37 - The Baths",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/dec082d6da739511093952f79639f79b1743764428_full.jpg"
+      },
+      {
+        "title": "Episode 36 - Ka Zuigetsu",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/0a38f519fcc61a0b06277ab8de972b441743172143_full.jpg"
+      },
+      {
+        "title": "Episode 35 - The Hunt",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/71d821fdc41ec5bd48b78355a6b197e61742573588_full.jpg"
+      },
+      {
+        "title": "Episode 34 - A Ghost Story",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/6e498db105721c70e584112a6c08c7111741968829_full.jpg"
+      },
+      {
+        "title": "Episode 33 - The Late Emperor",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/1d6c455c7cf4465e7439e048684268c61741366868_full.jpg"
+      },
+      {
+        "title": "Episode 32 - The Empress Dowager",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/2dbd3d143531aa494fb0c9e7abdfcc821740757602_full.jpg"
+      },
+      {
+        "title": "Episode 31 - The Shrine of Choosing",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire1-tmb/320edf06ef7e17fc5c7e3636c57c055c1740154684_full.jpg"
+      },
+      {
+        "title": "Episode 30 - The Crystal Pavilion, For the Third Time",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/08430bd822e4e919c1bf5214734704741739547157_full.jpg"
+      },
+      {
+        "title": "Episode 29 - The Moon Fairy",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/b65eb9ac72c75cc25c47f1056e14f4bb1738945870_full.jpg"
+      },
+      {
+        "title": "Episode 28 - Mirror",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/fbb607f88350ea5aa90de69a454f53ef1738339602_full.jpg"
+      },
+      {
+        "title": "Episode 27 - Corpse Fungus",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire4-tmb/066f609a9d274d993b46126a3ea730991737721646_full.jpg"
+      },
+      {
+        "title": "Episode 26 - Caravan",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire3-tmb/534d2fd94aec6ae647f2670509137d031737129686_full.jpg"
+      },
+      {
+        "title": "Episode 25 - Maomao and Maomao",
+        "thumbnail": "https://img1.ak.crunchyroll.com/i/spire2-tmb/dcd8594821409d91f04889eecfb9b8281736524318_full.jpg"
+      }
+    ],
+    "characters": {
+      "edges": [
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Maomao"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b126824-MqsCncTO1qpv.png"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Aoi Yuuki"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n101686-PTd0lQZMsmcv.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "node": {
+            "name": {
+              "full": "Jinshi"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b127278-0qCQciTkPOMS.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Takeo Ootsuka"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n128426-uB8KFqVLbogF.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Narrator"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b36309-6KM0riV4lqfN.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Sumi Shimamoto"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95425-wEl09IWpLxIA.png"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Koutei"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b144110-bAnH9gjergcc.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Daichi Endou"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n105675-XnR4PwkkKbRH.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Riishu"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b156764-aEbQtGaJ9PzZ.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Hina Kino"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/24822-ry2jbsM1CjQa.jpg"
+              }
+            }
+          ]
+        },
+        {
+          "role": "SUPPORTING",
+          "node": {
+            "name": {
+              "full": "Aaduo"
+            },
+            "image": {
+              "medium": "https://s4.anilist.co/file/anilistcdn/character/medium/b156765-HPRJaEN81jSa.jpg"
+            }
+          },
+          "voiceActors": [
+            {
+              "name": {
+                "full": "Yuuko Kaida"
+              },
+              "image": {
+                "medium": "https://s4.anilist.co/file/anilistcdn/staff/medium/n95428-1e4kSvr5fkmQ.png"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "relations": {
+      "edges": [
+        {
+          "relationType": "ADAPTATION",
+          "node": {
+            "id": 99026,
+            "title": {
+              "english": "The Apothecary Diaries",
+              "romaji": "Kusuriya no Hitorigoto"
+            },
+            "format": "NOVEL",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx99026-5Eg650WAd9Rj.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "ALTERNATIVE",
+          "node": {
+            "id": 99022,
+            "title": {
+              "english": "The Apothecary Diaries",
+              "romaji": "Kusuriya no Hitorigoto"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx99022-Hh2WdyNgR8HM.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "ALTERNATIVE",
+          "node": {
+            "id": 113322,
+            "title": {
+              "english": "The Apothecary Diaries: Maomao's Notes from the Inner Palace",
+              "romaji": "Kusuriya no Hitorigoto: Maomao no Koukyuu Nazotoki Techou"
+            },
+            "format": "MANGA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx113322-gwV3eakaVqZQ.png"
+            }
+          }
+        },
+        {
+          "relationType": "SIDE_STORY",
+          "node": {
+            "id": 170508,
+            "title": {
+              "english": null,
+              "romaji": "Maomao no Hitorigoto"
+            },
+            "format": "ONA",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx170508-72GLTka7NHeF.jpg"
+            }
+          }
+        },
+        {
+          "relationType": "SEQUEL",
+          "node": {
+            "id": 176301,
+            "title": {
+              "english": "The Apothecary Diaries Season 2",
+              "romaji": "Kusuriya no Hitorigoto 2nd Season"
+            },
+            "format": "TV",
+            "coverImage": {
+              "large": "https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx176301-TIGmldLffQGX.jpg"
+            }
+          }
+        }
+      ]
+    }
+  }
+]
