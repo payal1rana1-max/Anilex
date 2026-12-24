@@ -244,7 +244,7 @@ export default function App() {
         onAddEpisodesBulk={store.addEpisodesBulk}
         onDeleteEpisode={store.deleteEpisodeFromAnime}
         onToggleFeatured={store.toggleFeaturedAnime}
-        onReplaceCatalog={store.replaceCatalog}
+        onRefreshSupabase={store.refreshCatalogFromSupabase}
         onExportBackup={store.exportBackup}
         onImportBackup={store.importBackup}
         onResetAll={store.resetAllData}

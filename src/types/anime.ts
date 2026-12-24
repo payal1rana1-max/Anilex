@@ -61,12 +61,15 @@ export interface DownloadRecord {
 export interface Episode {
   id: string;
   number: number;
+  season?: number;
   title: string;
   durationMinutes: number;
   thumbnail?: string;
   videoUrl?: string;
   server2Url?: string;
   audioTracks?: AudioTrack[];
+  audioLabel?: 'Hindi Dubbed' | 'Fan Dubbed' | 'Original / Sub' | string;
+  sourceCode?: string;
   airDate?: string;
 }
 
@@ -163,7 +166,6 @@ export interface BrandSettings {
   defaultAudio: AudioTrack;
   notificationsEnabled: boolean;
   announcement?: string;
-  sheetCsvUrl?: string;
 }
 
 export interface NotificationItem {

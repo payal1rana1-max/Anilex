@@ -29,8 +29,15 @@ import {
   setupAdminPassword,
 } from '../services/adminAuth';
 import { fetchFromAniList } from '../services/anilist';
-import { syncCatalogFromGoogleSheet } from '../services/sheetSync';
 import {
+  deleteAnimeTitleFromSupabase,
+  deleteEpisodeFromSupabase,
+  isSupabaseConfigured,
+  upsertAnimeTitleToSupabase,
+  upsertEpisodesToSupabase,
+} from '../services/catalogService';
+import {
+  audioTrackToLabel,
   getVideoSourceBadge,
   normalizeVideoUrl,
   parseBulkEpisodes,
@@ -58,7 +65,7 @@ interface AdminStudioModalProps {
   onAddEpisodesBulk: (animeId: string, episodes: Episode[]) => void;
   onDeleteEpisode: (animeId: string, episodeId: string) => void;
   onToggleFeatured: (animeId: string) => void;
-  onReplaceCatalog: (catalog: Anime[]) => void;
+  onRefreshSupabase: () => Promise<number | null>;
   onExportBackup: () => AniLexBackupPayload;
   onImportBackup: (payload: AniLexBackupPayload) => void;
   onResetAll: () => void;
@@ -89,7 +96,7 @@ export function AdminStudioModal({
   onAddEpisodesBulk,
   onDeleteEpisode,
   onToggleFeatured,
-  onReplaceCatalog,
+  onRefreshSupabase,
   onExportBackup,
   onImportBackup,
   onResetAll,
@@ -140,21 +147,20 @@ export function AdminStudioModal({
   const [newEpUrl, setNewEpUrl] = useState('');
   const [newEpServer2, setNewEpServer2] = useState('');
   const [newEpAudio, setNewEpAudio] = useState<AudioTrack>(brand.defaultAudio || 'Hindi Dub');
+  const [newEpSeason, setNewEpSeason] = useState('1');
   const [bulkText, setBulkText] = useState('');
   const [bulkError, setBulkError] = useState('');
+  const [bulkSummary, setBulkSummary] = useState('');
+  const [bulkSaving, setBulkSaving] = useState(false);
 
-  // Backup + Google Sheet CSV Sync state
+  // Backup + Supabase Cloud Sync state
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [backupError, setBackupError] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
-  const [sheetUrl, setSheetUrl] = useState(brand.sheetCsvUrl || '');
-  const [sheetSyncing, setSheetSyncing] = useState(false);
-  const [sheetMessage, setSheetMessage] = useState('');
-  const [sheetError, setSheetError] = useState('');
-
-  useEffect(() => {
-    setSheetUrl(brand.sheetCsvUrl || '');
-  }, [brand.sheetCsvUrl]);
+  const [syncingSupabase, setSyncingSupabase] = useState(false);
+  const [syncMessage, setSyncMessage] = useState('');
+  const [syncError, setSyncError] = useState('');
+  const supabaseReady = isSupabaseConfigured();
 
   useEffect(() => {
     if (!open) return;
@@ -314,7 +320,7 @@ export function AdminStudioModal({
     }
   };
 
-  const handleAddAnimeSubmit = (e: React.FormEvent) => {
+  const handleAddAnimeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
       setFetchError('Title is required.');
@@ -357,8 +363,10 @@ export function AdminStudioModal({
             episodes: Array.from({ length: Math.min(epCount, 24) }, (_, idx) => ({
               id: `custom-ep-${Date.now()}-${idx + 1}`,
               number: idx + 1,
+              season: 1,
               title: `Episode ${idx + 1}`,
               durationMinutes: 24,
+              audioLabel: audioTrackToLabel(chosenTracks[0]),
               thumbnail: bannerImage.trim() || coverImage.trim(),
             })),
             characters: [],
@@ -366,7 +374,16 @@ export function AdminStudioModal({
           };
 
     onAddAnime(newAnime);
-    onNotify(`Added "${newAnime.title}" to catalog`);
+    try {
+      const synced = await upsertAnimeTitleToSupabase(newAnime);
+      onNotify(
+        synced
+          ? `Added "${newAnime.title}" & synced to Supabase`
+          : `Added "${newAnime.title}" to catalog`
+      );
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : `Saved "${newAnime.title}" locally`);
+    }
     setFetchedDraft(null);
     setAnilistQuery('');
     setTitle('');
@@ -383,85 +400,144 @@ export function AdminStudioModal({
   const selectedAnime =
     catalog.find((a) => a.id === selectedAnimeId) || catalog[0];
 
-  const handleAddEpisode = (e: React.FormEvent) => {
+  const handleAddEpisode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAnime) return;
+    const seasonNum = Math.max(1, parseInt(newEpSeason, 10) || 1);
+    const sameSeasonEps = selectedAnime.episodes.filter((ep) => (ep.season || 1) === seasonNum);
     const nextNum =
-      selectedAnime.episodes.length > 0
-        ? Math.max(...selectedAnime.episodes.map((ep) => ep.number)) + 1
+      sameSeasonEps.length > 0
+        ? Math.max(...sameSeasonEps.map((ep) => ep.number)) + 1
         : 1;
     const normalizedMain = newEpUrl.trim() ? normalizeVideoUrl(newEpUrl) : '';
     const normalizedS2 = newEpServer2.trim() ? normalizeVideoUrl(newEpServer2) : '';
+    const audioLabel = audioTrackToLabel(newEpAudio);
 
-    onAddEpisode(selectedAnime.id, {
-      id: `${selectedAnime.id}-ep-${Date.now()}`,
+    const nextEpisode: Episode = {
+      id: `${selectedAnime.id}-s${seasonNum}-ep-${Date.now()}`,
       number: nextNum,
-      title: newEpTitle.trim() || `Episode ${nextNum}`,
+      season: seasonNum,
+      title: newEpTitle.trim() || (seasonNum > 1 ? `S${seasonNum} Episode ${nextNum}` : `Episode ${nextNum}`),
       durationMinutes: Math.max(1, parseInt(newEpDuration, 10) || 24),
       videoUrl: normalizedMain || undefined,
       server2Url: normalizedS2 || undefined,
       audioTracks: [newEpAudio],
+      audioLabel,
       thumbnail: selectedAnime.bannerImage || selectedAnime.coverImage,
-    });
+    };
+
+    onAddEpisode(selectedAnime.id, nextEpisode);
     setNewEpTitle('');
     setNewEpUrl('');
     setNewEpServer2('');
+
+    let remoteNote = '';
+    if (normalizedMain) {
+      try {
+        const res = await upsertEpisodesToSupabase(selectedAnime.id, [nextEpisode]);
+        if (res.syncedToSupabase) remoteNote = ' · Supabase synced';
+      } catch (err) {
+        remoteNote = err instanceof Error ? ` (${err.message})` : ' (local only)';
+      }
+    }
+
     const driveConverted =
       newEpUrl.includes('drive.google.com') && normalizedMain.includes('/preview');
     onNotify(
       driveConverted
-        ? `Added Ep ${nextNum} (Drive link converted to /preview)`
-        : `Added Ep ${nextNum} to ${selectedAnime.title}`
+        ? `Added S${seasonNum} Ep ${nextNum} (Drive /preview)${remoteNote}`
+        : `Added S${seasonNum} Ep ${nextNum} to ${selectedAnime.title}${remoteNote}`
     );
   };
 
-  const handleBulkSubmit = (e: React.FormEvent) => {
+  const handleBulkSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBulkError('');
+    setBulkSummary('');
     if (!selectedAnime) return;
     if (!bulkText.trim()) {
-      setBulkError('Paste at least one episode link line.');
+      setBulkError('Paste at least one episode line (e.g. HD1 = https://ok.ru/video/...).');
       return;
     }
+
+    const defaultSeason = Math.max(1, parseInt(newEpSeason, 10) || 1);
+    const sameSeasonEps = selectedAnime.episodes.filter((ep) => (ep.season || 1) === defaultSeason);
     const startNumber =
-      selectedAnime.episodes.length > 0
-        ? Math.max(...selectedAnime.episodes.map((ep) => ep.number)) + 1
+      sameSeasonEps.length > 0
+        ? Math.max(...sameSeasonEps.map((ep) => ep.number)) + 1
         : 1;
-    const { episodes, skipped } = parseBulkEpisodes(bulkText, {
+
+    const { episodes, skipped, summary } = parseBulkEpisodes(bulkText, {
       startNumber,
       defaultDurationMinutes: selectedAnime.durationMinutes || 24,
       audioTrack: newEpAudio,
+      defaultSeason,
       thumbnail: selectedAnime.bannerImage || selectedAnime.coverImage,
       animeId: selectedAnime.id,
     });
 
     if (episodes.length === 0) {
-      setBulkError('No valid https:// links found. Use: Ep 1 | https://...');
+      setBulkError(
+        'No valid links found. Use: HD1 = https://ok.ru/video/123456789 or S2 HD1 = https://...'
+      );
       return;
     }
 
-    onAddEpisodesBulk(selectedAnime.id, episodes);
-    setBulkText('');
-    onNotify(
-      `Imported ${episodes.length} ${newEpAudio} ep(s)${skipped ? ` (${skipped} skipped)` : ''}`
-    );
+    setBulkSaving(true);
+    try {
+      // Immediately update local app state + cache so changes appear live without reloading
+      onAddEpisodesBulk(selectedAnime.id, episodes);
+
+      let syncedToSupabase = false;
+      try {
+        const result = await upsertEpisodesToSupabase(selectedAnime.id, episodes);
+        syncedToSupabase = result.syncedToSupabase;
+      } catch (err) {
+        setBulkError(
+          err instanceof Error
+            ? `Saved locally, but Supabase sync failed: ${err.message}`
+            : 'Saved locally, but Supabase upsert failed.'
+        );
+      }
+
+      const breakdowns: string[] = [];
+      if (summary.hindiDubbed > 0) breakdowns.push(`${summary.hindiDubbed} Hindi Dubbed`);
+      if (summary.fanDubbed > 0) breakdowns.push(`${summary.fanDubbed} Fan Dubbed`);
+      if (summary.originalSub > 0) breakdowns.push(`${summary.originalSub} Original / Sub`);
+      const seasonNote =
+        summary.seasons.length > 0 ? ` · ${summary.seasons.map((s) => `S${s}`).join(', ')}` : '';
+      const skippedNote = skipped > 0 ? ` · ${skipped} skipped` : '';
+      const destNote = syncedToSupabase ? ' → synced to Supabase' : ' → saved live to local cache';
+
+      const message = `Upserted ${episodes.length} ep(s): ${breakdowns.join(' · ')}${seasonNote}${skippedNote}${destNote}`;
+      setBulkSummary(message);
+      setBulkText('');
+      onNotify(message);
+    } finally {
+      setBulkSaving(false);
+    }
   };
 
-  const handleSheetSync = async () => {
-    setSheetError('');
-    setSheetMessage('');
-    setSheetSyncing(true);
+  const handleSupabaseRefresh = async () => {
+    setSyncError('');
+    setSyncMessage('');
+    setSyncingSupabase(true);
     try {
-      const result = await syncCatalogFromGoogleSheet(sheetUrl, catalog);
-      onReplaceCatalog(result.catalog);
-      onUpdateBrand({ sheetCsvUrl: sheetUrl.trim() });
-      const msg = `Synced! ${result.addedAnime} new anime, ${result.updatedEpisodes} episode links updated.`;
-      setSheetMessage(msg);
-      onNotify(msg);
+      const count = await onRefreshSupabase();
+      if (count === null) {
+        setSyncError('Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment to enable cloud sync.');
+      } else {
+        const msg =
+          count > 0
+            ? `Refreshed ${count} published anime title(s) from Supabase.`
+            : 'Connected to Supabase (no published titles found yet).';
+        setSyncMessage(msg);
+        onNotify(msg);
+      }
     } catch (err) {
-      setSheetError(err instanceof Error ? err.message : 'Google Sheet sync failed.');
+      setSyncError(err instanceof Error ? err.message : 'Supabase refresh failed.');
     } finally {
-      setSheetSyncing(false);
+      setSyncingSupabase(false);
     }
   };
 
@@ -518,7 +594,7 @@ export function AdminStudioModal({
                 Mobile Admin Studio
               </h2>
               <p className="text-xs text-slate-500 dark:text-zinc-400">
-                AniList auto-fill, bulk episodes, Sheet sync &amp; brand controls
+                AniList auto-fill, smart bulk episodes, Supabase sync &amp; brand controls
               </p>
             </div>
           </div>
@@ -684,7 +760,7 @@ export function AdminStudioModal({
                 [
                   { id: 'autofill', label: 'Add / Auto-Fill', Icon: Sparkles },
                   { id: 'episodes', label: 'Episodes & Bulk', Icon: ListChecks },
-                  { id: 'backup', label: 'Sheet & Backup', Icon: Database },
+                  { id: 'backup', label: 'Sync & Backup', Icon: Database },
                   { id: 'brand', label: 'Brand & Hero', Icon: Settings },
                 ] as const
               ).map(({ id, label, Icon }) => {
@@ -925,11 +1001,18 @@ export function AdminStudioModal({
                     {selectedAnime && catalog.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => {
-                          const next = catalog.find((a) => a.id !== selectedAnime.id);
-                          onDeleteAnime(selectedAnime.id);
+                        onClick={async () => {
+                          const targetId = selectedAnime.id;
+                          const targetTitle = selectedAnime.title;
+                          const next = catalog.find((a) => a.id !== targetId);
+                          onDeleteAnime(targetId);
                           if (next) setSelectedAnimeId(next.id);
-                          onNotify(`Removed "${selectedAnime.title}"`);
+                          try {
+                            await deleteAnimeTitleFromSupabase(targetId);
+                            onNotify(`Removed "${targetTitle}"`);
+                          } catch {
+                            onNotify(`Removed "${targetTitle}" locally`);
+                          }
                         }}
                         className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
                       >
@@ -970,18 +1053,32 @@ export function AdminStudioModal({
                       </button>
                     </div>
 
-                    <select
-                      value={newEpAudio}
-                      onChange={(e) => setNewEpAudio(e.target.value as AudioTrack)}
-                      aria-label="Episode audio category"
-                      className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-900 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white"
-                    >
-                      {ALL_AUDIO_TRACKS.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={newEpSeason}
+                        onChange={(e) => setNewEpSeason(e.target.value)}
+                        aria-label="Default season"
+                        className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-900 tabular-nums focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white"
+                      >
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <option key={s} value={s}>
+                            Season {s}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={newEpAudio}
+                        onChange={(e) => setNewEpAudio(e.target.value as AudioTrack)}
+                        aria-label="Episode audio category"
+                        className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-900 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white"
+                      >
+                        {ALL_AUDIO_TRACKS.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
 
                   {epMode === 'single' ? (
@@ -1041,30 +1138,47 @@ export function AdminStudioModal({
                     >
                       <div>
                         <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                          Bulk-Paste Episode Links ({newEpAudio})
+                          Smart Bulk Episode Parser
                         </div>
                         <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
-                          One episode per line. Google Drive <span className="font-mono">/view</span> links auto-convert to clean <span className="font-mono">/preview</span> embeds!
+                          Auto-maps <span className="font-mono font-semibold">HD</span> → Hindi Dubbed,{' '}
+                          <span className="font-mono font-semibold">FD</span> → Fan Dubbed,{' '}
+                          <span className="font-mono font-semibold">OD</span> → Original / Sub. Supports optional seasons (<span className="font-mono">S2 HD1</span>), OK.ru, and Drive <span className="font-mono">/view</span> links.
                         </p>
                       </div>
                       <textarea
-                        rows={5}
+                        rows={6}
                         value={bulkText}
                         onChange={(e) => setBulkText(e.target.value)}
-                        placeholder={`Ep 1 | https://drive.google.com/file/d/EXAMPLE_ID/view\nEp 2 | https://example.com/stream.m3u8 | Shadow Rising\nEp 3 | https://example.com/ep3.mp4 | https://backup.example.com/ep3.mp4`}
+                        placeholder={`HD1 = https://ok.ru/video/123456789\nHD2 = https://ok.ru/video/987654321\nFD1 = https://ok.ru/video/112233445\nOD1 = https://ok.ru/video/556677889\nS2 HD1 = https://ok.ru/video/998877665`}
                         className="w-full rounded-xl border border-slate-200 bg-white p-3 font-mono text-[11px] text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
                       />
                       {bulkError && (
                         <p className="text-xs text-rose-600 dark:text-rose-400">{bulkError}</p>
                       )}
+                      {bulkSummary && (
+                        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                          {bulkSummary}
+                        </p>
+                      )}
                       <div className="flex justify-end">
                         <button
                           type="submit"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold text-white"
+                          disabled={bulkSaving}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold text-white disabled:opacity-60"
                           style={{ backgroundColor: brand.accentHex }}
                         >
-                          <Layers className="h-3.5 w-3.5" />
-                          Import Bulk Episodes
+                          {bulkSaving ? (
+                            <>
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              Upserting...
+                            </>
+                          ) : (
+                            <>
+                              <Layers className="h-3.5 w-3.5" />
+                              Upsert All Episodes
+                            </>
+                          )}
                         </button>
                       </div>
                     </form>
@@ -1074,6 +1188,7 @@ export function AdminStudioModal({
                     <div className="max-h-60 divide-y divide-slate-200 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 dark:divide-white/[0.06] dark:border-white/[0.08] dark:bg-[#06070d]">
                       {selectedAnime.episodes.map((ep) => {
                         const src = parseVideoSource(ep.videoUrl);
+                        const seasonNum = ep.season || 1;
                         return (
                           <div
                             key={ep.id}
@@ -1081,12 +1196,17 @@ export function AdminStudioModal({
                           >
                             <div className="min-w-0 flex-1">
                               <span className="font-semibold text-slate-900 tabular-nums dark:text-white">
-                                Ep {ep.number}
+                                {seasonNum > 1 ? `S${seasonNum} Ep ${ep.number}` : `Ep ${ep.number}`}
                               </span>
                               <span className="mx-2 text-slate-400 dark:text-zinc-600">·</span>
                               <span className="text-slate-600 dark:text-zinc-300">{ep.title}</span>
+                              {ep.audioLabel && (
+                                <span className="ml-2 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                                  {ep.audioLabel}
+                                </span>
+                              )}
                               {ep.videoUrl && (
-                                <span className="ml-2 rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-600 dark:text-violet-300">
+                                <span className="ml-1.5 rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-600 dark:text-violet-300">
                                   {getVideoSourceBadge(src.kind)}
                                 </span>
                               )}
@@ -1098,7 +1218,14 @@ export function AdminStudioModal({
                             </div>
                             <button
                               type="button"
-                              onClick={() => onDeleteEpisode(selectedAnime.id, ep.id)}
+                              onClick={async () => {
+                                onDeleteEpisode(selectedAnime.id, ep.id);
+                                try {
+                                  await deleteEpisodeFromSupabase(ep.id);
+                                } catch {
+                                  // Already removed from local state & cache
+                                }
+                              }}
                               className="text-slate-400 hover:text-rose-500 dark:text-zinc-500 dark:hover:text-rose-400"
                               aria-label={`Delete episode ${ep.number}`}
                             >
@@ -1129,52 +1256,48 @@ export function AdminStudioModal({
                     </div>
                     <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/[0.08] dark:bg-[#141726] sm:col-span-1">
                       <div className="text-xs text-slate-500 dark:text-zinc-400">Storage Mode</div>
-                      <div className="mt-1 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-                        Local Sync Active
+                      <div className={`mt-1 text-sm font-semibold ${supabaseReady ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                        {supabaseReady ? 'Supabase + Local Cache' : 'Local Cache Only'}
                       </div>
                     </div>
                   </div>
 
-                  {/* Google Sheet CSV Live Sync */}
+                  {/* Supabase Cloud Sync */}
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-500/30 dark:bg-emerald-950/20">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
-                      <CloudDownload className="h-4 w-4 text-emerald-500" />
-                      Live Google Sheet CSV Sync
-                    </div>
-                    <p className="mt-1 text-[11px] text-slate-600 dark:text-zinc-400">
-                      Publish your sheet (File → Share → Publish to web → CSV) with columns like{' '}
-                      <span className="font-mono">title, episodeNumber, episodeUrl, audioTracks</span>.
-                    </p>
-                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                      <input
-                        type="url"
-                        value={sheetUrl}
-                        onChange={(e) => setSheetUrl(e.target.value)}
-                        placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv"
-                        className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-white/15 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
-                      />
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
+                          <CloudDownload className="h-4 w-4 text-emerald-500" />
+                          Supabase Catalog Sync
+                        </div>
+                        <p className="mt-1 text-[11px] text-slate-600 dark:text-zinc-400">
+                          {supabaseReady
+                            ? 'Reads published anime_titles & anime_episodes directly from Supabase and refreshes local cache live after edits.'
+                            : 'Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to sync titles & episodes directly with Supabase.'}
+                        </p>
+                      </div>
                       <button
                         type="button"
-                        onClick={handleSheetSync}
-                        disabled={sheetSyncing || !sheetUrl.trim()}
-                        className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                        onClick={handleSupabaseRefresh}
+                        disabled={syncingSupabase}
+                        className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
                       >
-                        {sheetSyncing ? (
+                        {syncingSupabase ? (
                           <>
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            Syncing...
+                            Refreshing...
                           </>
                         ) : (
-                          'Sync Sheet'
+                          'Refresh Catalog'
                         )}
                       </button>
                     </div>
-                    {sheetError && (
-                      <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{sheetError}</p>
+                    {syncError && (
+                      <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{syncError}</p>
                     )}
-                    {sheetMessage && (
+                    {syncMessage && (
                       <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300">
-                        {sheetMessage}
+                        {syncMessage}
                       </p>
                     )}
                   </div>

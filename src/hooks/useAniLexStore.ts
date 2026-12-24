@@ -7,6 +7,14 @@ import {
   SEED_PROFILE,
   SEED_WATCHLIST,
 } from '../data/seedCatalog';
+import {
+  clearCatalogCache,
+  fetchPublishedCatalog,
+  getEpisodeKey,
+  isSupabaseConfigured,
+  loadCatalogCache,
+  saveCatalogCache,
+} from '../services/catalogService';
 import type {
   AniLexBackupPayload,
   Anime,
@@ -34,29 +42,34 @@ interface PersistedState {
 }
 
 function loadState(): PersistedState {
+  const cachedCatalog = loadCatalogCache();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      if (Array.isArray(parsed.catalog) && parsed.catalog.length > 0) {
-        return {
-          catalog: parsed.catalog,
-          watchlist: parsed.watchlist || SEED_WATCHLIST,
-          comments: Array.isArray(parsed.comments) ? parsed.comments : SEED_COMMENTS,
-          profile: parsed.profile || SEED_PROFILE,
-          brand: parsed.brand || SEED_BRAND,
-          notifications: Array.isArray(parsed.notifications)
-            ? parsed.notifications
-            : SEED_NOTIFICATIONS,
-          downloads: Array.isArray(parsed.downloads) ? parsed.downloads : [],
-        };
-      }
+      const resolvedCatalog =
+        cachedCatalog && cachedCatalog.length > 0
+          ? cachedCatalog
+          : Array.isArray(parsed.catalog) && parsed.catalog.length > 0
+          ? parsed.catalog
+          : SEED_ANIME;
+      return {
+        catalog: resolvedCatalog,
+        watchlist: parsed.watchlist || SEED_WATCHLIST,
+        comments: Array.isArray(parsed.comments) ? parsed.comments : SEED_COMMENTS,
+        profile: parsed.profile || SEED_PROFILE,
+        brand: parsed.brand || SEED_BRAND,
+        notifications: Array.isArray(parsed.notifications)
+          ? parsed.notifications
+          : SEED_NOTIFICATIONS,
+        downloads: Array.isArray(parsed.downloads) ? parsed.downloads : [],
+      };
     }
   } catch {
     // Fallback to seed state if storage is unreadable
   }
   return {
-    catalog: SEED_ANIME,
+    catalog: cachedCatalog && cachedCatalog.length > 0 ? cachedCatalog : SEED_ANIME,
     watchlist: SEED_WATCHLIST,
     comments: SEED_COMMENTS,
     profile: SEED_PROFILE,
@@ -68,6 +81,7 @@ function loadState(): PersistedState {
 
 export function useAniLexStore() {
   const [state, setState] = useState<PersistedState>(loadState);
+  const supabaseConfigured = isSupabaseConfigured();
 
   useEffect(() => {
     try {
@@ -76,6 +90,23 @@ export function useAniLexStore() {
       // Ignore quota errors cleanly
     }
   }, [state]);
+
+  // Hydrate published catalog from Supabase in the background when configured
+  useEffect(() => {
+    if (!supabaseConfigured) return;
+    let cancelled = false;
+    fetchPublishedCatalog({ forceRefresh: false })
+      .then((remoteCatalog) => {
+        if (cancelled || !remoteCatalog || remoteCatalog.length === 0) return;
+        setState((prev) => ({ ...prev, catalog: remoteCatalog }));
+      })
+      .catch(() => {
+        // Keep cached/local catalog visible if network or Supabase is unreachable
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [supabaseConfigured]);
 
   // Apply brand accent variables to :root dynamically
   useEffect(() => {
@@ -344,7 +375,7 @@ export function useAniLexStore() {
     }));
   }, []);
 
-  // Admin catalog CRUD
+  // Admin catalog CRUD (always updates local state + cache immediately)
   const addAnime = useCallback((anime: Anime) => {
     setState((prev) => {
       const existsIdx = prev.catalog.findIndex((a) => a.id === anime.id);
@@ -352,6 +383,7 @@ export function useAniLexStore() {
         existsIdx >= 0
           ? prev.catalog.map((item, i) => (i === existsIdx ? anime : item))
           : [anime, ...prev.catalog];
+      saveCatalogCache(nextCatalog);
       const nextNotif: NotificationItem = {
         id: `n-${Date.now()}`,
         title: `${anime.title} added`,
@@ -373,90 +405,127 @@ export function useAniLexStore() {
     setState((prev) => {
       const nextWatch = { ...prev.watchlist };
       delete nextWatch[animeId];
+      const nextCatalog = prev.catalog.filter((a) => a.id !== animeId);
+      saveCatalogCache(nextCatalog);
       return {
         ...prev,
-        catalog: prev.catalog.filter((a) => a.id !== animeId),
+        catalog: nextCatalog,
         watchlist: nextWatch,
       };
     });
   }, []);
 
   const addEpisodeToAnime = useCallback((animeId: string, episode: Episode) => {
-    setState((prev) => ({
-      ...prev,
-      catalog: prev.catalog.map((a) => {
+    setState((prev) => {
+      const nextCatalog = prev.catalog.map((a) => {
         if (a.id !== animeId) return a;
-        const nextEps = [...a.episodes, episode].sort((x, y) => x.number - y.number);
-        return {
-          ...a,
-          episodes: nextEps,
-          totalEpisodes: Math.max(a.totalEpisodes, nextEps.length),
-        };
-      }),
-    }));
-  }, []);
-
-  const updateEpisodeInAnime = useCallback((animeId: string, episode: Episode) => {
-    setState((prev) => ({
-      ...prev,
-      catalog: prev.catalog.map((a) => {
-        if (a.id !== animeId) return a;
-        return {
-          ...a,
-          episodes: a.episodes.map((ep) => (ep.id === episode.id ? episode : ep)),
-        };
-      }),
-    }));
-  }, []);
-
-  const addEpisodesBulk = useCallback((animeId: string, incoming: Episode[]) => {
-    if (incoming.length === 0) return;
-    setState((prev) => ({
-      ...prev,
-      catalog: prev.catalog.map((a) => {
-        if (a.id !== animeId) return a;
-        const byNum = new Map<number, Episode>();
-        for (const ep of a.episodes) byNum.set(ep.number, ep);
+        const targetKey = getEpisodeKey(episode);
+        const byKey = new Map<string, Episode>();
+        for (const ep of a.episodes) byKey.set(getEpisodeKey(ep), ep);
+        const existing = byKey.get(targetKey);
+        byKey.set(targetKey, existing ? { ...existing, ...episode, id: existing.id } : episode);
         const audioSet = new Set<AudioTrack>(a.audioTracks);
-        for (const ep of incoming) {
-          const existing = byNum.get(ep.number);
-          byNum.set(ep.number, existing ? { ...existing, ...ep, id: existing.id } : ep);
-          (ep.audioTracks || []).forEach((t) => audioSet.add(t));
-        }
-        const nextEps = Array.from(byNum.values()).sort((x, y) => x.number - y.number);
+        (episode.audioTracks || []).forEach((t) => audioSet.add(t));
+        const nextEps = Array.from(byKey.values()).sort(
+          (x, y) =>
+            (x.season || 1) - (y.season || 1) ||
+            x.number - y.number ||
+            (x.audioLabel || '').localeCompare(y.audioLabel || '')
+        );
         return {
           ...a,
           episodes: nextEps,
           audioTracks: Array.from(audioSet),
           totalEpisodes: Math.max(a.totalEpisodes, nextEps.length),
         };
-      }),
-    }));
+      });
+      saveCatalogCache(nextCatalog);
+      return { ...prev, catalog: nextCatalog };
+    });
+  }, []);
+
+  const updateEpisodeInAnime = useCallback((animeId: string, episode: Episode) => {
+    setState((prev) => {
+      const nextCatalog = prev.catalog.map((a) => {
+        if (a.id !== animeId) return a;
+        return {
+          ...a,
+          episodes: a.episodes.map((ep) => (ep.id === episode.id ? episode : ep)),
+        };
+      });
+      saveCatalogCache(nextCatalog);
+      return { ...prev, catalog: nextCatalog };
+    });
+  }, []);
+
+  const addEpisodesBulk = useCallback((animeId: string, incoming: Episode[]) => {
+    if (incoming.length === 0) return;
+    setState((prev) => {
+      const nextCatalog = prev.catalog.map((a) => {
+        if (a.id !== animeId) return a;
+        const byKey = new Map<string, Episode>();
+        for (const ep of a.episodes) byKey.set(getEpisodeKey(ep), ep);
+        const audioSet = new Set<AudioTrack>(a.audioTracks);
+        for (const ep of incoming) {
+          const key = getEpisodeKey(ep);
+          const existing = byKey.get(key);
+          byKey.set(key, existing ? { ...existing, ...ep, id: existing.id } : ep);
+          (ep.audioTracks || []).forEach((t) => audioSet.add(t));
+        }
+        const nextEps = Array.from(byKey.values()).sort(
+          (x, y) =>
+            (x.season || 1) - (y.season || 1) ||
+            x.number - y.number ||
+            (x.audioLabel || '').localeCompare(y.audioLabel || '')
+        );
+        return {
+          ...a,
+          episodes: nextEps,
+          audioTracks: Array.from(audioSet),
+          totalEpisodes: Math.max(a.totalEpisodes, nextEps.length),
+        };
+      });
+      saveCatalogCache(nextCatalog);
+      return { ...prev, catalog: nextCatalog };
+    });
   }, []);
 
   const toggleFeaturedAnime = useCallback((animeId: string) => {
-    setState((prev) => ({
-      ...prev,
-      catalog: prev.catalog.map((a) =>
+    setState((prev) => {
+      const nextCatalog = prev.catalog.map((a) =>
         a.id === animeId ? { ...a, isFeatured: !a.isFeatured } : a
-      ),
-    }));
+      );
+      saveCatalogCache(nextCatalog);
+      return { ...prev, catalog: nextCatalog };
+    });
   }, []);
 
   const replaceCatalog = useCallback((nextCatalog: Anime[]) => {
     if (!Array.isArray(nextCatalog) || nextCatalog.length === 0) return;
+    saveCatalogCache(nextCatalog);
     setState((prev) => ({ ...prev, catalog: nextCatalog }));
   }, []);
 
+  const refreshCatalogFromSupabase = useCallback(async (): Promise<number | null> => {
+    const remoteCatalog = await fetchPublishedCatalog({ forceRefresh: true });
+    if (!remoteCatalog) return null;
+    if (remoteCatalog.length > 0) {
+      saveCatalogCache(remoteCatalog);
+      setState((prev) => ({ ...prev, catalog: remoteCatalog }));
+    }
+    return remoteCatalog.length;
+  }, []);
+
   const deleteEpisodeFromAnime = useCallback((animeId: string, episodeId: string) => {
-    setState((prev) => ({
-      ...prev,
-      catalog: prev.catalog.map((a) => {
+    setState((prev) => {
+      const nextCatalog = prev.catalog.map((a) => {
         if (a.id !== animeId) return a;
         const nextEps = a.episodes.filter((ep) => ep.id !== episodeId);
         return { ...a, episodes: nextEps };
-      }),
-    }));
+      });
+      saveCatalogCache(nextCatalog);
+      return { ...prev, catalog: nextCatalog };
+    });
   }, []);
 
   const exportBackup = useCallback((): AniLexBackupPayload => {
@@ -488,6 +557,7 @@ export function useAniLexStore() {
 
   const resetAllData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
+    clearCatalogCache();
     setState({
       catalog: SEED_ANIME,
       watchlist: SEED_WATCHLIST,
@@ -589,6 +659,8 @@ export function useAniLexStore() {
     deleteEpisodeFromAnime,
     toggleFeaturedAnime,
     replaceCatalog,
+    refreshCatalogFromSupabase,
+    supabaseConfigured,
     exportBackup,
     importBackup,
     resetAllData,
