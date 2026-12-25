@@ -12,6 +12,7 @@ import {
   FastForward,
   Heart,
   LightbulbOff,
+  Loader2,
   Maximize2,
   Minimize2,
   Pause,
@@ -21,6 +22,7 @@ import {
   Search,
   Send,
   Server,
+  SlidersHorizontal,
   Star,
   Sun,
   SunDim,
@@ -80,6 +82,18 @@ const EPISODE_RANGE_SIZE = 25;
 const MIN_BRIGHTNESS = 0.25;
 const MAX_BRIGHTNESS = 1;
 const BRIGHTNESS_DEADZONE_PX = 10;
+const CONTROLS_AUTOHIDE_MS = 2800;
+
+interface OkRuQualityOption {
+  quality: string;
+  label: string;
+  url: string;
+}
+
+interface OkRuStreamData {
+  hlsUrl: string | null;
+  qualities: OkRuQualityOption[];
+}
 
 interface FullscreenDocument extends Document {
   webkitFullscreenElement?: Element | null;
@@ -182,12 +196,23 @@ export function PlayerView({
   const [downloadTargetEp, setDownloadTargetEp] = useState<Episode | null>(null);
   const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [streamError, setStreamError] = useState<string | null>(null);
+  const [okruLoading, setOkruLoading] = useState(false);
+  const [okruStream, setOkruStream] = useState<OkRuStreamData | null>(null);
+  const [okruRetryNonce, setOkruRetryNonce] = useState(0);
+  const [selectedQuality, setSelectedQuality] = useState<string>('auto');
+  const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
+  const [hlsLevels, setHlsLevels] = useState<{ index: number; label: string }[]>([]);
+  const [videoDuration, setVideoDuration] = useState<number | null>(null);
+  const [controlsVisible, setControlsVisible] = useState(true);
 
   const playerBoxRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const brightnessRef = useRef(1);
   const hudHideTimerRef = useRef<number | null>(null);
+  const controlsHideTimerRef = useRef<number | null>(null);
+  const pendingResumeTimeRef = useRef<number | null>(null);
+  const pendingAutoPlayRef = useRef<boolean>(false);
   const brightnessGestureRef = useRef<{
     startX: number;
     startY: number;
@@ -205,6 +230,12 @@ export function PlayerView({
     setActiveTab('watch');
     setActiveServer(1);
     setStreamError(null);
+    setOkruStream(null);
+    setSelectedQuality('auto');
+    setQualityMenuOpen(false);
+    setHlsLevels([]);
+    setVideoDuration(null);
+    setControlsVisible(true);
     const epIdx = Math.max(
       0,
       anime.episodes.findIndex((e) => e.number === nextEp)
@@ -228,60 +259,254 @@ export function PlayerView({
     [selectedStreamUrl]
   );
 
-  const isHtml5Video = parsedSource.kind === 'mp4' || parsedSource.kind === 'hls';
+  const isOkRu = parsedSource.kind === 'okru';
+  const isHtml5Video =
+    parsedSource.kind === 'mp4' || parsedSource.kind === 'hls' || isOkRu;
   const isEmbedFrame = parsedSource.kind === 'gdrive' || parsedSource.kind === 'iframe';
   const hasRealMedia = isHtml5Video || isEmbedFrame;
 
-  const durationSeconds = (currentEpisode?.durationMinutes || anime.durationMinutes || 24) * 60;
+  const fallbackDurationSeconds =
+    (currentEpisode?.durationMinutes || anime.durationMinutes || 24) * 60;
+  const durationSeconds =
+    videoDuration && Number.isFinite(videoDuration) && videoDuration > 0
+      ? videoDuration
+      : fallbackDurationSeconds;
 
   const currentTimeRef = useRef(currentTime);
   useEffect(() => {
     currentTimeRef.current = currentTime;
   }, [currentTime]);
 
-  // Attach HLS.js for .m3u8 streams or direct src for MP4/WebM
+  const isPlayingRef = useRef(isPlaying);
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
+
+  // Resolve OK.ru video links via Cloudflare Pages Function (/api/okru-stream)
+  useEffect(() => {
+    if (!isOkRu || !parsedSource.url) {
+      setOkruStream(null);
+      setOkruLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setOkruLoading(true);
+    setOkruStream(null);
+    setStreamError(null);
+    setHlsLevels([]);
+    setQualityMenuOpen(false);
+    setVideoDuration(null);
+
+    fetch(`/api/okru-stream?url=${encodeURIComponent(parsedSource.url)}`, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => ({}))) as {
+          hlsUrl?: string | null;
+          qualities?: OkRuQualityOption[];
+          error?: string;
+        };
+        if (!res.ok) {
+          throw new Error(data.error || `Failed to resolve OK.ru stream (HTTP ${res.status}).`);
+        }
+        const qualities = Array.isArray(data.qualities) ? data.qualities : [];
+        const hlsUrl = typeof data.hlsUrl === 'string' && data.hlsUrl ? data.hlsUrl : null;
+        if (!hlsUrl && qualities.length === 0) {
+          throw new Error('No playable MP4 or HLS streams returned for this OK.ru video.');
+        }
+        setOkruStream({ hlsUrl, qualities });
+        setSelectedQuality(hlsUrl ? 'auto' : qualities[0].quality);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setStreamError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to resolve OK.ru stream via /api/okru-stream.'
+        );
+        setIsPlaying(false);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setOkruLoading(false);
+        }
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [isOkRu, parsedSource.url, okruRetryNonce]);
+
+  // Compute the concrete playback URL + kind for HTML5 <video> / hls.js
+  const effectiveMedia = useMemo((): { kind: 'hls' | 'mp4' | 'none'; url: string } => {
+    if (parsedSource.kind === 'hls') {
+      return { kind: 'hls', url: parsedSource.url };
+    }
+    if (parsedSource.kind === 'mp4') {
+      return { kind: 'mp4', url: parsedSource.url };
+    }
+    if (isOkRu && okruStream) {
+      if (selectedQuality === 'auto' || selectedQuality.startsWith('hls:')) {
+        if (okruStream.hlsUrl) return { kind: 'hls', url: okruStream.hlsUrl };
+      }
+      const match = okruStream.qualities.find((q) => q.quality === selectedQuality);
+      if (match) return { kind: 'mp4', url: match.url };
+      if (okruStream.hlsUrl) return { kind: 'hls', url: okruStream.hlsUrl };
+      if (okruStream.qualities[0]) return { kind: 'mp4', url: okruStream.qualities[0].url };
+    }
+    return { kind: 'none', url: '' };
+  }, [parsedSource.kind, parsedSource.url, isOkRu, okruStream, selectedQuality]);
+
+  // Attach HLS.js for .m3u8 streams or direct src for MP4/WebM (including proxied OK.ru streams)
   useEffect(() => {
     const videoEl = videoRef.current;
-    setStreamError(null);
+    if (!isOkRu) {
+      setStreamError(null);
+    }
 
     if (hlsRef.current) {
       hlsRef.current.destroy();
       hlsRef.current = null;
     }
+    setHlsLevels([]);
 
-    if (!videoEl || !isHtml5Video || !parsedSource.url) return;
+    if (!videoEl || !isHtml5Video || effectiveMedia.kind === 'none' || !effectiveMedia.url) {
+      return;
+    }
 
-    if (parsedSource.kind === 'hls') {
+    const restorePlayback = () => {
+      const resumeAt = pendingResumeTimeRef.current;
+      if (resumeAt !== null && Number.isFinite(resumeAt) && resumeAt > 0) {
+        try {
+          videoEl.currentTime = resumeAt;
+        } catch {
+          // Ignore seek errors before metadata is ready
+        }
+        pendingResumeTimeRef.current = null;
+      }
+      if (pendingAutoPlayRef.current || isPlayingRef.current) {
+        pendingAutoPlayRef.current = false;
+        videoEl.play().catch(() => setIsPlaying(false));
+      }
+    };
+
+    if (effectiveMedia.kind === 'hls') {
       if (Hls.isSupported()) {
         const hls = new Hls({
           enableWorker: true,
           lowLatencyMode: false,
         });
         hlsRef.current = hls;
-        hls.loadSource(parsedSource.url);
+        hls.loadSource(effectiveMedia.url);
         hls.attachMedia(videoEl);
+        hls.on(Hls.Events.MANIFEST_PARSED, (_evt, data) => {
+          const levels = data.levels
+            .map((lvl, index) => ({
+              index,
+              label: lvl.height ? `${lvl.height}p` : `Level ${index + 1}`,
+            }))
+            .sort((a, b) => parseInt(b.label, 10) - parseInt(a.label, 10));
+          setHlsLevels(levels);
+          restorePlayback();
+        });
         hls.on(Hls.Events.ERROR, (_evt, data) => {
           if (data.fatal) {
-            setStreamError('HLS stream failed to load. Try switching to Server 2.');
+            if (isOkRu && okruStream?.qualities.length) {
+              // Automatically fall back to highest direct proxied MP4 quality if HLS fails
+              pendingResumeTimeRef.current = currentTimeRef.current;
+              pendingAutoPlayRef.current = isPlayingRef.current;
+              setSelectedQuality(okruStream.qualities[0].quality);
+              return;
+            }
+            setStreamError('HLS stream failed to load. Try switching quality or Server 2.');
             setIsPlaying(false);
           }
         });
       } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-        videoEl.src = parsedSource.url;
+        videoEl.src = effectiveMedia.url;
+        videoEl.addEventListener('loadedmetadata', restorePlayback, { once: true });
+      } else if (isOkRu && okruStream?.qualities.length) {
+        setSelectedQuality(okruStream.qualities[0].quality);
       } else {
         setStreamError('HLS playback is not supported in this browser.');
       }
     } else {
-      videoEl.src = parsedSource.url;
+      videoEl.src = effectiveMedia.url;
+      videoEl.addEventListener('loadedmetadata', restorePlayback, { once: true });
     }
 
     return () => {
+      videoEl.removeEventListener('loadedmetadata', restorePlayback);
       if (hlsRef.current) {
         hlsRef.current.destroy();
         hlsRef.current = null;
       }
     };
-  }, [isHtml5Video, parsedSource.kind, parsedSource.url]);
+  }, [isHtml5Video, isOkRu, effectiveMedia.kind, effectiveMedia.url, okruStream]);
+
+  // Auto-hide overlay controls while playing after brief inactivity
+  const revealControls = () => {
+    setControlsVisible(true);
+    if (controlsHideTimerRef.current !== null) {
+      window.clearTimeout(controlsHideTimerRef.current);
+      controlsHideTimerRef.current = null;
+    }
+    if (isPlayingRef.current && !qualityMenuOpen && !streamError && !okruLoading) {
+      controlsHideTimerRef.current = window.setTimeout(() => {
+        setControlsVisible(false);
+        controlsHideTimerRef.current = null;
+      }, CONTROLS_AUTOHIDE_MS);
+    }
+  };
+
+  useEffect(() => {
+    if (controlsHideTimerRef.current !== null) {
+      window.clearTimeout(controlsHideTimerRef.current);
+      controlsHideTimerRef.current = null;
+    }
+    if (!isPlaying || qualityMenuOpen || streamError || okruLoading || isEmbedFrame) {
+      setControlsVisible(true);
+      return;
+    }
+    controlsHideTimerRef.current = window.setTimeout(() => {
+      setControlsVisible(false);
+      controlsHideTimerRef.current = null;
+    }, CONTROLS_AUTOHIDE_MS);
+    return () => {
+      if (controlsHideTimerRef.current !== null) {
+        window.clearTimeout(controlsHideTimerRef.current);
+        controlsHideTimerRef.current = null;
+      }
+    };
+  }, [isPlaying, qualityMenuOpen, streamError, okruLoading, isEmbedFrame]);
+
+  const handleSelectQuality = (nextQuality: string) => {
+    setQualityMenuOpen(false);
+    setStreamError(null);
+
+    if (nextQuality.startsWith('hls:') && hlsRef.current) {
+      const idx = Number(nextQuality.slice(4));
+      if (!Number.isNaN(idx)) {
+        hlsRef.current.currentLevel = idx;
+        setSelectedQuality(nextQuality);
+        return;
+      }
+    }
+
+    if (nextQuality === 'auto' && hlsRef.current && effectiveMedia.kind === 'hls') {
+      hlsRef.current.currentLevel = -1;
+      setSelectedQuality('auto');
+      return;
+    }
+
+    // Preserve current playback position when switching between HLS & MP4 streams
+    pendingResumeTimeRef.current = currentTimeRef.current;
+    pendingAutoPlayRef.current = isPlayingRef.current;
+    setSelectedQuality(nextQuality);
+  };
 
   // Simulated timer playback when no direct media URL is provided
   useEffect(() => {
@@ -324,14 +549,14 @@ export function PlayerView({
   // Sync real HTML5 video element playback & mute
   useEffect(() => {
     const el = videoRef.current;
-    if (!el || !isHtml5Video) return;
+    if (!el || !isHtml5Video || effectiveMedia.kind === 'none' || !effectiveMedia.url) return;
     el.muted = isMuted;
     if (isPlaying) {
       el.play().catch(() => setIsPlaying(false));
     } else {
       el.pause();
     }
-  }, [isPlaying, isMuted, isHtml5Video, parsedSource.url]);
+  }, [isPlaying, isMuted, isHtml5Video, effectiveMedia.kind, effectiveMedia.url]);
 
   const seekTo = (nextTime: number) => {
     const clamped = Math.max(0, Math.min(nextTime, durationSeconds));
@@ -754,6 +979,14 @@ export function PlayerView({
             <div className={lightsOff ? 'relative z-40' : ''}>
               <div
                 ref={playerBoxRef}
+                onMouseMove={() => {
+                  if (!isEmbedFrame) revealControls();
+                }}
+                onMouseLeave={() => {
+                  if (!isEmbedFrame && isPlaying && !qualityMenuOpen) {
+                    setControlsVisible(false);
+                  }
+                }}
                 className={`relative w-full overflow-hidden bg-black shadow-2xl ${
                   !isEmbedFrame ? 'touch-pan-x select-none' : ''
                 } ${
@@ -781,9 +1014,25 @@ export function PlayerView({
                     style={brightness !== 1 ? { filter: `brightness(${brightness})` } : undefined}
                     playsInline
                     controls={false}
+                    onClick={() => {
+                      if (!controlsVisible) {
+                        revealControls();
+                      } else {
+                        setIsPlaying((p) => !p);
+                        revealControls();
+                      }
+                    }}
+                    onLoadedMetadata={(e) => {
+                      const d = e.currentTarget.duration;
+                      if (Number.isFinite(d) && d > 0) setVideoDuration(d);
+                    }}
                     onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                     onError={() => {
-                      setStreamError('Unable to play this video source. Try Server 2 or Download.');
+                      setStreamError(
+                        isOkRu
+                          ? 'Stream playback failed. Try another quality or tap Retry.'
+                          : 'Unable to play this video source. Try Server 2 or Download.'
+                      );
                       setIsPlaying(false);
                     }}
                     onEnded={() => {
@@ -823,10 +1072,18 @@ export function PlayerView({
                 {/* Non-embed overlay chrome (iframes keep their native controls unobstructed) */}
                 {!isEmbedFrame && (
                   <>
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/45" />
+                    <div
+                      className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/45 transition-opacity duration-200 ${
+                        controlsVisible ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
 
                     {/* Top Overlay Info */}
-                    <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2 sm:left-4 sm:right-4 sm:top-4">
+                    <div
+                      className={`absolute left-3 right-3 top-3 flex items-center justify-between gap-2 transition-opacity duration-200 sm:left-4 sm:right-4 sm:top-4 ${
+                        controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
+                      }`}
+                    >
                       <span className="max-w-[68%] truncate rounded-lg bg-black/70 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
                         Ep {currentEpNum} · {currentEpisode?.title || `Episode ${currentEpNum}`}
                       </span>
@@ -890,32 +1147,59 @@ export function PlayerView({
                       </div>
                     )}
 
+                    {/* Resolving OK.ru stream indicator */}
+                    {okruLoading && !streamError && (
+                      <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2 rounded-2xl border border-white/10 bg-black/75 px-5 py-4 text-xs font-medium text-white backdrop-blur-md">
+                        <Loader2 className="h-6 w-6 animate-spin text-white" />
+                        Resolving direct OK.ru stream...
+                      </div>
+                    )}
+
                     {streamError && (
-                      <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 rounded-xl border border-rose-500/40 bg-black/85 p-4 text-center text-xs text-rose-200 backdrop-blur-md">
+                      <div className="absolute inset-x-4 top-1/2 z-20 -translate-y-1/2 rounded-xl border border-rose-500/40 bg-black/85 p-4 text-center text-xs text-rose-200 backdrop-blur-md">
                         <AlertTriangle className="mx-auto mb-1.5 h-5 w-5 text-rose-400" />
                         <p>{streamError}</p>
-                        {hasServer2 && activeServer === 1 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setStreamError(null);
-                              setActiveServer(2);
-                            }}
-                            className="mt-2.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
-                            style={{ backgroundColor: brand.accentHex }}
-                          >
-                            Switch to Server 2
-                          </button>
-                        )}
+                        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+                          {isOkRu && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setStreamError(null);
+                                setOkruRetryNonce((n) => n + 1);
+                              }}
+                              className="rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+                            >
+                              Retry Stream
+                            </button>
+                          )}
+                          {hasServer2 && activeServer === 1 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setStreamError(null);
+                                setActiveServer(2);
+                              }}
+                              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
+                              style={{ backgroundColor: brand.accentHex }}
+                            >
+                              Switch to Server 2
+                            </button>
+                          )}
+                        </div>
                       </div>
                     )}
 
                     {/* Center Play/Pause Button */}
-                    {!streamError && (
+                    {!streamError && !okruLoading && (
                       <button
                         type="button"
-                        onClick={() => setIsPlaying((p) => !p)}
-                        className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 sm:h-16 sm:w-16"
+                        onClick={() => {
+                          setIsPlaying((p) => !p);
+                          revealControls();
+                        }}
+                        className={`absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white shadow-2xl transition-all hover:scale-105 active:scale-95 sm:h-16 sm:w-16 ${
+                          controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
+                        }`}
                         style={{
                           backgroundColor: isPlaying ? 'rgba(0,0,0,0.45)' : brand.accentHex,
                         }}
@@ -929,12 +1213,19 @@ export function PlayerView({
                       </button>
                     )}
 
-                    {/* Bottom Scrubber Bar */}
-                    <div className="absolute bottom-0 left-0 right-0 px-3 pb-2.5 pt-6 sm:px-4 sm:pb-3">
-                      <div className="flex items-center gap-2.5 sm:gap-3">
+                    {/* Bottom Scrubber Bar + Quality Selector */}
+                    <div
+                      className={`absolute bottom-0 left-0 right-0 px-3 pb-2.5 pt-6 transition-opacity duration-200 sm:px-4 sm:pb-3 ${
+                        controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 sm:gap-3">
                         <button
                           type="button"
-                          onClick={() => setIsPlaying((p) => !p)}
+                          onClick={() => {
+                            setIsPlaying((p) => !p);
+                            revealControls();
+                          }}
                           className="text-white hover:opacity-80"
                           aria-label={isPlaying ? 'Pause' : 'Play'}
                         >
@@ -955,6 +1246,7 @@ export function PlayerView({
                             const rect = e.currentTarget.getBoundingClientRect();
                             const ratio = (e.clientX - rect.left) / rect.width;
                             seekTo(ratio * durationSeconds);
+                            revealControls();
                           }}
                           role="slider"
                           aria-label="Seek timeline"
@@ -980,9 +1272,95 @@ export function PlayerView({
                           {formatTime(durationSeconds)}
                         </span>
 
+                        {(okruStream || hlsLevels.length > 0) && (
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setQualityMenuOpen((v) => !v);
+                                revealControls();
+                              }}
+                              aria-label="Select video quality"
+                              title="Quality"
+                              className="inline-flex h-6 items-center gap-1 rounded-md bg-white/15 px-2 text-[10px] font-bold uppercase text-white backdrop-blur-sm hover:bg-white/25"
+                            >
+                              <SlidersHorizontal className="h-3 w-3" />
+                              {selectedQuality === 'auto'
+                                ? 'Auto'
+                                : selectedQuality.startsWith('hls:')
+                                ? hlsLevels.find((l) => `hls:${l.index}` === selectedQuality)?.label ||
+                                  'HLS'
+                                : selectedQuality}
+                            </button>
+
+                            {qualityMenuOpen && (
+                              <div className="absolute bottom-8 right-0 z-30 min-w-[132px] overflow-hidden rounded-xl border border-white/15 bg-[#0b0d17]/95 p-1 shadow-2xl backdrop-blur-md">
+                                {(effectiveMedia.kind === 'hls' || okruStream?.hlsUrl) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSelectQuality('auto')}
+                                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold transition-colors ${
+                                      selectedQuality === 'auto'
+                                        ? 'bg-white/15 text-white'
+                                        : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                                    }`}
+                                  >
+                                    <span>Auto (HLS)</span>
+                                    {selectedQuality === 'auto' && (
+                                      <Check className="h-3 w-3 text-emerald-400" />
+                                    )}
+                                  </button>
+                                )}
+
+                                {hlsLevels.map((lvl) => {
+                                  const key = `hls:${lvl.index}`;
+                                  const active = selectedQuality === key;
+                                  return (
+                                    <button
+                                      key={key}
+                                      type="button"
+                                      onClick={() => handleSelectQuality(key)}
+                                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold tabular-nums transition-colors ${
+                                        active
+                                          ? 'bg-white/15 text-white'
+                                          : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                                      }`}
+                                    >
+                                      <span>{lvl.label} (HLS)</span>
+                                      {active && <Check className="h-3 w-3 text-emerald-400" />}
+                                    </button>
+                                  );
+                                })}
+
+                                {okruStream?.qualities.map((q) => {
+                                  const active = selectedQuality === q.quality;
+                                  return (
+                                    <button
+                                      key={q.quality}
+                                      type="button"
+                                      onClick={() => handleSelectQuality(q.quality)}
+                                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold tabular-nums transition-colors ${
+                                        active
+                                          ? 'bg-white/15 text-white'
+                                          : 'text-zinc-300 hover:bg-white/10 hover:text-white'
+                                      }`}
+                                    >
+                                      <span>{q.label}</span>
+                                      {active && <Check className="h-3 w-3 text-emerald-400" />}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         <button
                           type="button"
-                          onClick={() => setIsMuted((m) => !m)}
+                          onClick={() => {
+                            setIsMuted((m) => !m);
+                            revealControls();
+                          }}
                           className="text-white/90 hover:text-white"
                           aria-label={isMuted ? 'Unmute' : 'Mute'}
                         >

@@ -64,13 +64,85 @@ export interface UpsertEpisodesResult {
   seasons: number[];
 }
 
-function getSupabaseConfig(): { url: string; anonKey: string } | null {
+export interface SupabaseEnvStatus {
+  configured: boolean;
+  missingUrl: boolean;
+  missingAnonKey: boolean;
+  invalidUrl: boolean;
+  shortLabel: string;
+  message: string;
+}
+
+export function getSupabaseEnvStatus(): SupabaseEnvStatus {
   const rawUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
   const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
-  if (!rawUrl || !anonKey) return null;
+  const missingUrl = !rawUrl;
+  const missingAnonKey = !anonKey;
+
+  if (missingUrl && missingAnonKey) {
+    return {
+      configured: false,
+      missingUrl: true,
+      missingAnonKey: true,
+      invalidUrl: false,
+      shortLabel: 'Local Cache Only',
+      message:
+        'Missing both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. Add them to your environment (on Cloudflare Pages, rebuild/redeploy after adding VITE_* build variables).',
+    };
+  }
+  if (missingUrl) {
+    return {
+      configured: false,
+      missingUrl: true,
+      missingAnonKey: false,
+      invalidUrl: false,
+      shortLabel: 'Missing VITE_SUPABASE_URL',
+      message:
+        'VITE_SUPABASE_URL is missing (VITE_SUPABASE_ANON_KEY is present). Add VITE_SUPABASE_URL and rebuild/redeploy to enable Supabase sync.',
+    };
+  }
+  if (missingAnonKey) {
+    return {
+      configured: false,
+      missingUrl: false,
+      missingAnonKey: true,
+      invalidUrl: false,
+      shortLabel: 'Missing VITE_SUPABASE_ANON_KEY',
+      message:
+        'VITE_SUPABASE_ANON_KEY is missing (VITE_SUPABASE_URL is present). Add VITE_SUPABASE_ANON_KEY and rebuild/redeploy to enable Supabase sync.',
+    };
+  }
 
   const safeUrl = sanitizeHttpUrl(rawUrl);
-  if (!safeUrl) return null;
+  if (!safeUrl) {
+    return {
+      configured: false,
+      missingUrl: false,
+      missingAnonKey: false,
+      invalidUrl: true,
+      shortLabel: 'Invalid VITE_SUPABASE_URL',
+      message:
+        'VITE_SUPABASE_URL must be a valid https:// URL (e.g. https://your-project.supabase.co).',
+    };
+  }
+
+  return {
+    configured: true,
+    missingUrl: false,
+    missingAnonKey: false,
+    invalidUrl: false,
+    shortLabel: 'Supabase + Local Cache',
+    message:
+      'Reads published anime_titles & anime_episodes directly from Supabase and refreshes local cache live after edits.',
+  };
+}
+
+function getSupabaseConfig(): { url: string; anonKey: string } | null {
+  const status = getSupabaseEnvStatus();
+  if (!status.configured) return null;
+  const safeUrl = sanitizeHttpUrl((import.meta.env.VITE_SUPABASE_URL || '').trim());
+  const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  if (!safeUrl || !anonKey) return null;
 
   return {
     url: safeUrl.replace(/\/+$/, ''),
@@ -79,7 +151,7 @@ function getSupabaseConfig(): { url: string; anonKey: string } | null {
 }
 
 export function isSupabaseConfigured(): boolean {
-  return getSupabaseConfig() !== null;
+  return getSupabaseEnvStatus().configured;
 }
 
 export function getEpisodeKey(ep: Pick<Episode, 'season' | 'number' | 'audioLabel' | 'audioTracks'>): string {

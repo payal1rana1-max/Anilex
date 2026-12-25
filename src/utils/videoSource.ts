@@ -1,6 +1,6 @@
 import type { AudioTrack, Episode } from '../types/anime';
 
-export type VideoSourceKind = 'mp4' | 'hls' | 'gdrive' | 'iframe' | 'none';
+export type VideoSourceKind = 'mp4' | 'hls' | 'okru' | 'gdrive' | 'iframe' | 'none';
 
 export interface ParsedVideoSource {
   kind: VideoSourceKind;
@@ -106,7 +106,8 @@ export function extractOkRuVideoId(rawUrl: string): string | null {
 }
 
 /**
- * Auto-converts Google Drive sharing links to /preview embeds and OK.ru /video/ links to /videoembed/.
+ * Auto-converts Google Drive sharing links to /preview embeds and keeps OK.ru as canonical /video/{id} URLs
+ * so the player always resolves them via /api/okru-stream into native HTML5/HLS playback.
  */
 export function normalizeVideoUrl(rawUrl: string): string {
   const safe = sanitizeHttpUrl(rawUrl);
@@ -117,13 +118,13 @@ export function normalizeVideoUrl(rawUrl: string): string {
   }
   const okId = extractOkRuVideoId(safe);
   if (okId) {
-    return `https://ok.ru/videoembed/${okId}`;
+    return `https://ok.ru/video/${okId}`;
   }
   return safe;
 }
 
 /**
- * Classifies a video URL into mp4, hls, gdrive, iframe, or none.
+ * Classifies a video URL into mp4, hls, okru, gdrive, iframe, or none.
  */
 export function parseVideoSource(rawUrl?: string | null): ParsedVideoSource {
   const safe = sanitizeHttpUrl(rawUrl);
@@ -140,8 +141,8 @@ export function parseVideoSource(rawUrl?: string | null): ParsedVideoSource {
   const okId = extractOkRuVideoId(safe);
   if (okId) {
     return {
-      kind: 'iframe',
-      url: `https://ok.ru/videoembed/${okId}`,
+      kind: 'okru',
+      url: `https://ok.ru/video/${okId}`,
     };
   }
 
@@ -176,6 +177,8 @@ export function getVideoSourceBadge(kind: VideoSourceKind): string {
       return 'HLS';
     case 'mp4':
       return 'MP4';
+    case 'okru':
+      return 'OK.ru';
     case 'gdrive':
       return 'Drive';
     case 'iframe':

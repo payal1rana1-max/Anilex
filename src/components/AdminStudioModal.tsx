@@ -32,7 +32,7 @@ import { fetchFromAniList } from '../services/anilist';
 import {
   deleteAnimeTitleFromSupabase,
   deleteEpisodeFromSupabase,
-  isSupabaseConfigured,
+  getSupabaseEnvStatus,
   upsertAnimeTitleToSupabase,
   upsertEpisodesToSupabase,
 } from '../services/catalogService';
@@ -160,7 +160,8 @@ export function AdminStudioModal({
   const [syncingSupabase, setSyncingSupabase] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
   const [syncError, setSyncError] = useState('');
-  const supabaseReady = isSupabaseConfigured();
+  const supabaseEnvStatus = getSupabaseEnvStatus();
+  const supabaseReady = supabaseEnvStatus.configured;
 
   useEffect(() => {
     if (!open) return;
@@ -525,7 +526,7 @@ export function AdminStudioModal({
     try {
       const count = await onRefreshSupabase();
       if (count === null) {
-        setSyncError('Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your environment to enable cloud sync.');
+        setSyncError(supabaseEnvStatus.message);
       } else {
         const msg =
           count > 0
@@ -1257,23 +1258,32 @@ export function AdminStudioModal({
                     <div className="col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/[0.08] dark:bg-[#141726] sm:col-span-1">
                       <div className="text-xs text-slate-500 dark:text-zinc-400">Storage Mode</div>
                       <div className={`mt-1 text-sm font-semibold ${supabaseReady ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                        {supabaseReady ? 'Supabase + Local Cache' : 'Local Cache Only'}
+                        {supabaseEnvStatus.shortLabel}
                       </div>
+                      {!supabaseReady && (
+                        <div className="mt-1 text-[10px] font-medium text-amber-700/90 dark:text-amber-300/80">
+                          {supabaseEnvStatus.missingUrl && supabaseEnvStatus.missingAnonKey
+                            ? 'Missing URL & Anon Key'
+                            : supabaseEnvStatus.missingUrl
+                            ? 'VITE_SUPABASE_URL unset'
+                            : supabaseEnvStatus.missingAnonKey
+                            ? 'VITE_SUPABASE_ANON_KEY unset'
+                            : 'Check URL format'}
+                        </div>
+                      )}
                     </div>
                   </div>
 
                   {/* Supabase Cloud Sync */}
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-500/30 dark:bg-emerald-950/20">
+                  <div className={`rounded-xl border p-4 ${supabaseReady ? 'border-emerald-200 bg-emerald-50/60 dark:border-emerald-500/30 dark:bg-emerald-950/20' : 'border-amber-200 bg-amber-50/60 dark:border-amber-500/30 dark:bg-amber-950/20'}`}>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
-                          <CloudDownload className="h-4 w-4 text-emerald-500" />
+                          <CloudDownload className={`h-4 w-4 ${supabaseReady ? 'text-emerald-500' : 'text-amber-500'}`} />
                           Supabase Catalog Sync
                         </div>
                         <p className="mt-1 text-[11px] text-slate-600 dark:text-zinc-400">
-                          {supabaseReady
-                            ? 'Reads published anime_titles & anime_episodes directly from Supabase and refreshes local cache live after edits.'
-                            : 'Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to sync titles & episodes directly with Supabase.'}
+                          {supabaseEnvStatus.message}
                         </p>
                       </div>
                       <button
