@@ -78,14 +78,145 @@ export interface UpsertEpisodesResult {
   seasons: number[];
 }
 
+// Safe browser-only public publishable fallback (NEVER store service_role or secret keys here)
+const DEFAULT_PUBLIC_SUPABASE_URL = 'https://pmcqlvkegbqfhstegjfg.supabase.co';
+const DEFAULT_PUBLIC_SUPABASE_KEY = 'sb_publishable_266Ro9U2JvjN2oTlflp1hw_wKEpreJN';
+
+export const SUPABASE_SCHEMA_SQL = `create table if not exists public.anime_titles (
+  id text primary key,
+  anilist_id integer,
+  title text not null,
+  native_title text,
+  romaji_title text,
+  synopsis text,
+  studio text,
+  cover_image text,
+  banner_image text,
+  score numeric,
+  popularity integer,
+  rank integer,
+  format text default 'TV',
+  status text default 'Ongoing',
+  season text,
+  year integer,
+  total_episodes integer,
+  duration_minutes integer default 24,
+  genres text[] default '{}',
+  audio_tracks text[] default '{}',
+  accent_color text,
+  is_featured boolean default false,
+  is_published boolean default true,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+create table if not exists public.anime_episodes (
+  id uuid primary key default gen_random_uuid(),
+  anime_id text not null references public.anime_titles(id) on delete cascade,
+  season integer not null default 1,
+  episode_number integer not null,
+  audio_track text not null default 'Original / Sub',
+  title text,
+  video_url text not null,
+  server2_url text,
+  duration_minutes integer default 24,
+  thumbnail text,
+  source_code text,
+  created_at timestamptz default now(),
+  unique (anime_id, season, episode_number, audio_track)
+);
+
+alter table public.anime_titles enable row level security;
+alter table public.anime_episodes enable row level security;
+
+drop policy if exists "Public full access anime_titles" on public.anime_titles;
+create policy "Public full access anime_titles"
+  on public.anime_titles for all using (true) with check (true);
+
+drop policy if exists "Public full access anime_episodes" on public.anime_episodes;
+create policy "Public full access anime_episodes"
+  on public.anime_episodes for all using (true) with check (true);`;
+
 export interface SupabaseEnvStatus {
   configured: boolean;
   missingUrl: boolean;
   missingAnonKey: boolean;
   invalidUrl: boolean;
-  source: 'env' | 'override' | 'none';
+  source: 'override' | 'env' | 'builtin' | 'none';
+  effectiveUrl: string;
   shortLabel: string;
   message: string;
+}
+
+/**
+ * Cleans mobile copy-pasted Supabase URLs: strips invisible chars, quotes, markdown wrappers,
+ * VITE_SUPABASE_URL= prefixes, duplicate pastes, and returns the clean origin without trailing slash.
+ */
+export function cleanSupabaseUrl(raw?: string | null): string | null {
+  if (!raw) return null;
+  let cleaned = raw
+    .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .trim();
+
+  if (!cleaned) return null;
+
+  // Strip common env variable assignment prefixes (e.g. VITE_SUPABASE_URL=...)
+  cleaned = cleaned.replace(/^(?:export\s+)?VITE_SUPABASE_URL\s*=\s*/i, '').trim();
+
+  // Strip wrapping quotes/backticks
+  cleaned = cleaned.replace(/^["'`]+|["'`]+$/g, '').trim();
+
+  // Prefer extracting a valid *.supabase.co origin anywhere in the text (handles double-pastes)
+  const supabaseMatch = cleaned.match(/https:\/\/[a-z0-9-]+\.supabase\.co/i);
+  let candidate = supabaseMatch ? supabaseMatch[0] : '';
+
+  // Fall back to unwrapping markdown link or taking first valid http(s) URL
+  if (!candidate) {
+    const mdMatch = cleaned.match(/\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/i);
+    if (mdMatch) {
+      candidate = mdMatch[1];
+    } else {
+      const urlMatch = cleaned.match(/https?:\/\/[^\s"'<>)\]]+/i);
+      candidate = urlMatch ? urlMatch[0] : cleaned;
+    }
+  }
+
+  candidate = candidate.replace(/^["'`]+|["'`.,;]+$/g, '').trim();
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    if (parsed.username || parsed.password) return null;
+    if (!parsed.hostname || !parsed.hostname.includes('.')) {
+      if (parsed.hostname !== 'localhost') return null;
+    }
+    return parsed.origin.replace(/\/+$/, '');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Cleans mobile copy-pasted publishable/anon keys: strips invisible chars, quotes, newlines,
+ * and VITE_SUPABASE_ANON_KEY= prefixes.
+ */
+export function cleanSupabaseKey(raw?: string | null): string {
+  if (!raw) return '';
+  let cleaned = raw
+    .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '')
+    .trim();
+
+  cleaned = cleaned.replace(/^(?:export\s+)?(?:VITE_SUPABASE_ANON_KEY|SUPABASE_ANON_KEY|SUPABASE_KEY)\s*=\s*/i, '');
+  cleaned = cleaned.replace(/[\s"'`;]+/g, '');
+
+  const pubMatch = cleaned.match(/sb_publishable_[A-Za-z0-9_-]+/);
+  if (pubMatch) return pubMatch[0];
+
+  const jwtMatch = cleaned.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
+  if (jwtMatch) return jwtMatch[0];
+
+  return cleaned;
 }
 
 export function getSupabaseRuntimeOverride(): SupabaseRuntimeConfig | null {
@@ -102,22 +233,25 @@ export function getSupabaseRuntimeOverride(): SupabaseRuntimeConfig | null {
   }
 }
 
-export function saveSupabaseRuntimeConfig(url: string, anonKey: string): void {
-  const cleanUrl = url.trim().replace(/\/+$/, '');
-  const cleanKey = anonKey.trim();
-  if (!cleanUrl || !cleanKey) {
-    throw new Error('Both Supabase Project URL and Publishable/Anon Key are required.');
+export function saveSupabaseRuntimeConfig(url: string, anonKey: string): SupabaseRuntimeConfig {
+  const cleanUrl = cleanSupabaseUrl(url);
+  const cleanKey = cleanSupabaseKey(anonKey);
+  if (!cleanUrl) {
+    throw new Error('Could not find a valid Supabase URL. Paste something like https://your-project.supabase.co.');
   }
-  const safeUrl = sanitizeHttpUrl(cleanUrl);
-  if (!safeUrl) {
-    throw new Error('Supabase URL must be a valid https:// URL (e.g. https://your-project.supabase.co).');
+  if (!cleanKey) {
+    throw new Error('Please paste your Supabase Publishable (sb_publishable_...) or Anon (eyJ...) key.');
+  }
+  if (cleanKey.startsWith('sb_secret_')) {
+    throw new Error('Never use a secret/service_role key in the browser. Use your public sb_publishable_... key instead.');
   }
   const payload: SupabaseRuntimeConfig = {
-    url: safeUrl.replace(/\/+$/, ''),
+    url: cleanUrl,
     anonKey: cleanKey,
   };
   localStorage.setItem(SUPABASE_OVERRIDE_KEY, JSON.stringify(payload));
   clearCatalogCache();
+  return payload;
 }
 
 export function clearSupabaseRuntimeConfig(): void {
@@ -130,81 +264,67 @@ export function clearSupabaseRuntimeConfig(): void {
 }
 
 function resolveRawSupabaseConfig(): {
-  rawUrl: string;
+  url: string;
   anonKey: string;
-  source: 'env' | 'override' | 'none';
+  source: 'override' | 'env' | 'builtin' | 'none';
 } {
-  const envUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
-  const envKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  // Tier 1: Valid saved Admin override in localStorage
   const override = getSupabaseRuntimeOverride();
-
-  const rawUrl = envUrl || override?.url || '';
-  const anonKey = envKey || override?.anonKey || '';
-
-  if (envUrl && envKey) {
-    return { rawUrl, anonKey, source: 'env' };
+  if (override) {
+    const overrideUrl = cleanSupabaseUrl(override.url);
+    const overrideKey = cleanSupabaseKey(override.anonKey);
+    if (overrideUrl && overrideKey && !overrideKey.startsWith('sb_secret_')) {
+      return { url: overrideUrl, anonKey: overrideKey, source: 'override' };
+    }
   }
-  if (override && (override.url || override.anonKey)) {
-    return { rawUrl, anonKey, source: 'override' };
+
+  // Tier 2: Valid Vite build environment variables
+  const envUrl = cleanSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
+  const envKey = cleanSupabaseKey(import.meta.env.VITE_SUPABASE_ANON_KEY);
+  if (envUrl && envKey && !envKey.startsWith('sb_secret_')) {
+    return { url: envUrl, anonKey: envKey, source: 'env' };
   }
-  return { rawUrl, anonKey, source: envUrl || envKey ? 'env' : 'none' };
+
+  // Tier 3: Built-in safe public fallback (browser-only publishable key)
+  const fallbackUrl = cleanSupabaseUrl(DEFAULT_PUBLIC_SUPABASE_URL);
+  const fallbackKey = cleanSupabaseKey(DEFAULT_PUBLIC_SUPABASE_KEY);
+  if (fallbackUrl && fallbackKey && !fallbackKey.startsWith('sb_secret_')) {
+    return { url: fallbackUrl, anonKey: fallbackKey, source: 'builtin' };
+  }
+
+  return { url: '', anonKey: '', source: 'none' };
 }
 
 export function getSupabaseEnvStatus(): SupabaseEnvStatus {
-  const { rawUrl, anonKey, source } = resolveRawSupabaseConfig();
-  const missingUrl = !rawUrl;
-  const missingAnonKey = !anonKey;
+  const { url, anonKey, source } = resolveRawSupabaseConfig();
 
-  if (missingUrl && missingAnonKey) {
+  if (!url || !anonKey || source === 'none') {
     return {
       configured: false,
-      missingUrl: true,
-      missingAnonKey: true,
+      missingUrl: !url,
+      missingAnonKey: !anonKey,
       invalidUrl: false,
       source: 'none',
+      effectiveUrl: '',
       shortLabel: 'Local Cache Only',
       message:
-        'Missing both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. Configure them in your environment or use Supabase Cloud Setup below.',
-    };
-  }
-  if (missingUrl) {
-    return {
-      configured: false,
-      missingUrl: true,
-      missingAnonKey: false,
-      invalidUrl: false,
-      source,
-      shortLabel: 'Missing VITE_SUPABASE_URL',
-      message:
-        'VITE_SUPABASE_URL is missing (key is present). Add your Supabase URL below or in environment variables to enable sync.',
-    };
-  }
-  if (missingAnonKey) {
-    return {
-      configured: false,
-      missingUrl: false,
-      missingAnonKey: true,
-      invalidUrl: false,
-      source,
-      shortLabel: 'Missing VITE_SUPABASE_ANON_KEY',
-      message:
-        'VITE_SUPABASE_ANON_KEY is missing (URL is present). Add your Publishable/Anon key below or in environment variables to enable sync.',
+        'No valid Supabase project URL or publishable key found. Configure them in Supabase Cloud Setup below.',
     };
   }
 
-  const safeUrl = sanitizeHttpUrl(rawUrl);
-  if (!safeUrl) {
-    return {
-      configured: false,
-      missingUrl: false,
-      missingAnonKey: false,
-      invalidUrl: true,
-      source,
-      shortLabel: 'Invalid Supabase URL',
-      message:
-        'Supabase URL must be a valid https:// URL (e.g. https://your-project.supabase.co).',
-    };
-  }
+  const shortLabel =
+    source === 'override'
+      ? 'Supabase (Saved Keys)'
+      : source === 'env'
+      ? 'Supabase (Env Config)'
+      : 'Supabase Cloud (Built-In)';
+
+  const message =
+    source === 'override'
+      ? 'Using your saved Admin Studio Supabase keys. Reads & syncs published anime_titles and anime_episodes live.'
+      : source === 'env'
+      ? 'Using build environment VITE_SUPABASE_* variables. Reads & syncs published anime_titles and anime_episodes live.'
+      : 'Connected out of the box via built-in public publishable key — no Cloudflare env vars required.';
 
   return {
     configured: true,
@@ -212,24 +332,18 @@ export function getSupabaseEnvStatus(): SupabaseEnvStatus {
     missingAnonKey: false,
     invalidUrl: false,
     source,
-    shortLabel: source === 'override' ? 'Supabase (In-App Config)' : 'Supabase + Local Cache',
-    message:
-      source === 'override'
-        ? 'Connected using runtime keys saved in Admin Studio. Reads published anime_titles & anime_episodes directly from Supabase.'
-        : 'Reads published anime_titles & anime_episodes directly from Supabase and refreshes local cache live after edits.',
+    effectiveUrl: url,
+    shortLabel,
+    message,
   };
 }
 
 function getSupabaseConfig(): { url: string; anonKey: string } | null {
-  const status = getSupabaseEnvStatus();
-  if (!status.configured) return null;
-  const { rawUrl, anonKey } = resolveRawSupabaseConfig();
-  const safeUrl = sanitizeHttpUrl(rawUrl);
-  if (!safeUrl || !anonKey) return null;
-
+  const resolved = resolveRawSupabaseConfig();
+  if (!resolved.url || !resolved.anonKey || resolved.source === 'none') return null;
   return {
-    url: safeUrl.replace(/\/+$/, ''),
-    anonKey,
+    url: resolved.url,
+    anonKey: resolved.anonKey,
   };
 }
 

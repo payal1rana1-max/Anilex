@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   CloudDownload,
   CloudUpload,
+  Copy,
   Database,
   Download,
   Eye,
@@ -41,6 +43,7 @@ import {
   getSupabaseEnvStatus,
   getSupabaseRuntimeOverride,
   saveSupabaseRuntimeConfig,
+  SUPABASE_SCHEMA_SQL,
   testSupabaseConnection,
   upsertAnimeTitleToSupabase,
   upsertEpisodesToSupabase,
@@ -180,6 +183,7 @@ export function AdminStudioModal({
   const [sbTestResult, setSbTestResult] = useState<SupabaseConnectionTestResult | null>(null);
   const [sbPushMessage, setSbPushMessage] = useState('');
   const [sbPushError, setSbPushError] = useState('');
+  const [sqlCopied, setSqlCopied] = useState(false);
   const supabaseEnvStatus = getSupabaseEnvStatus();
   const hasSavedOverride = Boolean(getSupabaseRuntimeOverride());
   const supabaseReady = supabaseEnvStatus.configured;
@@ -574,7 +578,9 @@ export function AdminStudioModal({
 
     try {
       if (sbUrlInput.trim() || sbKeyInput.trim()) {
-        saveSupabaseRuntimeConfig(sbUrlInput, sbKeyInput);
+        const saved = saveSupabaseRuntimeConfig(sbUrlInput, sbKeyInput);
+        setSbUrlInput(saved.url);
+        setSbKeyInput(saved.anonKey);
         setConfigNonce((n) => n + 1);
       }
     } catch (err) {
@@ -603,6 +609,32 @@ export function AdminStudioModal({
     }
   };
 
+  const handleCopySqlSchema = async () => {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(SUPABASE_SCHEMA_SQL);
+      } else {
+        throw new Error('Clipboard unavailable');
+      }
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = SUPABASE_SCHEMA_SQL;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+    setSqlCopied(true);
+    onNotify('Supabase SQL schema copied to clipboard');
+    window.setTimeout(() => setSqlCopied(false), 2500);
+  };
+
   const handleClearSupabaseOverride = () => {
     clearSupabaseRuntimeConfig();
     setSbUrlInput('');
@@ -611,7 +643,7 @@ export function AdminStudioModal({
     setSbPushMessage('');
     setSbPushError('');
     setConfigNonce((n) => n + 1);
-    onNotify('Cleared saved in-app Supabase keys');
+    onNotify('Cleared saved in-app Supabase keys (reverted to default)');
   };
 
   const handlePushCatalogToCloud = async () => {
@@ -1441,21 +1473,36 @@ export function AdminStudioModal({
                       onClick={() => setSupabasePanelOpen((openNow) => !openNow)}
                       className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors hover:bg-slate-100/80 dark:hover:bg-white/[0.03]"
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Database className="h-4 w-4 text-violet-500" />
                         <span className="text-xs font-semibold text-slate-900 dark:text-white">
                           Supabase Cloud Setup &amp; Test
                         </span>
-                        {supabaseEnvStatus.source === 'override' && (
-                          <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-600 dark:text-violet-300">
-                            In-App Keys Active
+                        {sbTestResult?.ok ? (
+                          <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Connected to Supabase Cloud
+                            {typeof sbTestResult.titleCount === 'number'
+                              ? ` (${sbTestResult.titleCount} titles${
+                                  typeof sbTestResult.episodeCount === 'number'
+                                    ? ` · ${sbTestResult.episodeCount} eps`
+                                    : ''
+                                })`
+                              : ''}
                           </span>
-                        )}
-                        {supabaseEnvStatus.source === 'env' && supabaseReady && (
+                        ) : supabaseEnvStatus.source === 'override' ? (
+                          <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-600 dark:text-violet-300">
+                            Saved Keys Active
+                          </span>
+                        ) : supabaseEnvStatus.source === 'env' ? (
                           <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
                             Env Vars Active
                           </span>
-                        )}
+                        ) : supabaseEnvStatus.source === 'builtin' ? (
+                          <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
+                            Built-In Cloud Active
+                          </span>
+                        ) : null}
                       </div>
                       {supabasePanelOpen ? (
                         <ChevronUp className="h-4 w-4 text-slate-400" />
@@ -1470,7 +1517,7 @@ export function AdminStudioModal({
                         className="space-y-3 border-t border-slate-200 px-4 py-4 dark:border-white/[0.08]"
                       >
                         <p className="text-[11px] leading-relaxed text-slate-600 dark:text-zinc-400">
-                          Supports both new <span className="font-mono font-semibold">sb_publishable_...</span> keys and legacy <span className="font-mono font-semibold">eyJ...</span> anon JWTs. Saved keys stay in this browser and act as a runtime fallback when <span className="font-mono">VITE_SUPABASE_*</span> env vars are unset.
+                          Auto-cleans mobile copy-paste noise (quotes, duplicates, <span className="font-mono">VITE_SUPABASE_URL=</span> prefixes). Supports new <span className="font-mono font-semibold">sb_publishable_...</span> keys and legacy <span className="font-mono font-semibold">eyJ...</span> anon JWTs.
                         </p>
 
                         <div>
@@ -1478,10 +1525,14 @@ export function AdminStudioModal({
                             Supabase Project URL
                           </label>
                           <input
-                            type="url"
+                            type="text"
+                            inputMode="url"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
                             value={sbUrlInput}
                             onChange={(e) => setSbUrlInput(e.target.value)}
-                            placeholder="https://your-project.supabase.co"
+                            placeholder={supabaseEnvStatus.effectiveUrl || 'https://your-project.supabase.co'}
                             className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
                           />
                         </div>
@@ -1493,6 +1544,9 @@ export function AdminStudioModal({
                           <div className="relative mt-1">
                             <input
                               type={showSbKey ? 'text' : 'password'}
+                              autoCapitalize="none"
+                              autoCorrect="off"
+                              spellCheck={false}
                               value={sbKeyInput}
                               onChange={(e) => setSbKeyInput(e.target.value)}
                               placeholder="sb_publishable_... or eyJ..."
@@ -1562,6 +1616,33 @@ export function AdminStudioModal({
                           )}
                         </div>
 
+                        {/* One-Tap Copy Supabase SQL Setup */}
+                        <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3 dark:border-white/[0.08] dark:bg-[#06070d] sm:flex-row sm:items-center sm:justify-between">
+                          <div className="text-[11px] leading-snug text-slate-600 dark:text-zinc-400">
+                            <div className="font-semibold text-slate-900 dark:text-white">
+                              First-time table setup
+                            </div>
+                            Open Supabase → SQL Editor → Paste → Run (only needed once)
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleCopySqlSchema}
+                            className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-violet-300 bg-violet-50 px-3 text-xs font-semibold text-violet-700 hover:bg-violet-100 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25"
+                          >
+                            {sqlCopied ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" />
+                                SQL Copied!
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5" />
+                                Copy Supabase SQL Setup
+                              </>
+                            )}
+                          </button>
+                        </div>
+
                         {sbTestResult && (
                           <div
                             className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
@@ -1576,7 +1657,9 @@ export function AdminStudioModal({
                               <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
                             )}
                             <div>
-                              <span className="font-semibold">{sbTestResult.statusLabel}:</span>{' '}
+                              <span className="font-semibold">
+                                {sbTestResult.ok ? 'Connected to Supabase Cloud' : sbTestResult.statusLabel}:
+                              </span>{' '}
                               {sbTestResult.detail}
                             </div>
                           </div>

@@ -46,32 +46,61 @@ export function extractOkRuId(rawUrl: string): string | null {
   return match ? match[1] : null;
 }
 
+function isTrustedPreviewOrigin(rawOrigin: string): boolean {
+  try {
+    const parsed = new URL(rawOrigin);
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'aistudio.google.com' ||
+      host.endsWith('.aistudio.google.com') ||
+      host.endsWith('.run.app') ||
+      host.endsWith('.pages.dev') ||
+      host === 'localhost' ||
+      host === '127.0.0.1'
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function isSameOriginRequest(request: Request): boolean {
   const reqUrl = new URL(request.url);
   const reqOrigin = reqUrl.origin;
 
   const secFetchSite = request.headers.get('sec-fetch-site')?.toLowerCase();
-  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
-    return false;
-  }
-
+  const secFetchDest = request.headers.get('sec-fetch-dest')?.toLowerCase();
   const origin = request.headers.get('origin');
-  if (origin && origin !== reqOrigin) {
-    return false;
+  const referer = request.headers.get('referer');
+
+  // Always allow same-origin, same-site, or direct navigation contexts
+  if (secFetchSite === 'same-origin' || secFetchSite === 'same-site' || secFetchSite === 'none') {
+    return true;
   }
 
-  const referer = request.headers.get('referer');
-  if (!origin && referer) {
+  // Allow exact matching Origin or trusted preview/WebView origins
+  if (origin && (origin === reqOrigin || origin === 'null' || isTrustedPreviewOrigin(origin))) {
+    return true;
+  }
+
+  // Allow in-app fetch() / <video> playback inside iframes & mobile WebViews
+  if (secFetchDest === 'empty' || secFetchDest === 'video' || secFetchDest === 'audio') {
+    return true;
+  }
+
+  // Allow requests without Origin when Referer is absent or matches same/preview origin
+  if (!origin) {
+    if (!referer) return true;
     try {
-      if (new URL(referer).origin !== reqOrigin) {
-        return false;
+      const refOrigin = new URL(referer).origin;
+      if (refOrigin === reqOrigin || isTrustedPreviewOrigin(refOrigin)) {
+        return true;
       }
     } catch {
       return false;
     }
   }
 
-  return true;
+  return false;
 }
 
 function bytesToBase64Url(bytes: Uint8Array): string {
