@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import { DownloadModal } from './DownloadModal';
 import { MediaImage } from './MediaImage';
-import { getVideoSourceBadge, parseVideoSource } from '../utils/videoSource';
+import { extractOkRuVideoId, getVideoSourceBadge, parseVideoSource } from '../utils/videoSource';
 import type {
   Anime,
   AudioTrack,
@@ -199,6 +199,7 @@ export function PlayerView({
   const [okruLoading, setOkruLoading] = useState(false);
   const [okruStream, setOkruStream] = useState<OkRuStreamData | null>(null);
   const [okruRetryNonce, setOkruRetryNonce] = useState(0);
+  const [useOkruEmbedFallback, setUseOkruEmbedFallback] = useState(false);
   const [selectedQuality, setSelectedQuality] = useState<string>('auto');
   const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
   const [hlsLevels, setHlsLevels] = useState<{ index: number; label: string }[]>([]);
@@ -231,6 +232,7 @@ export function PlayerView({
     setActiveServer(1);
     setStreamError(null);
     setOkruStream(null);
+    setUseOkruEmbedFallback(false);
     setSelectedQuality('auto');
     setQualityMenuOpen(false);
     setHlsLevels([]);
@@ -260,9 +262,14 @@ export function PlayerView({
   );
 
   const isOkRu = parsedSource.kind === 'okru';
+  const okruVideoId = useMemo(
+    () => (isOkRu && parsedSource.url ? extractOkRuVideoId(parsedSource.url) : null),
+    [isOkRu, parsedSource.url]
+  );
+  const isOkRuEmbedActive = Boolean(isOkRu && useOkruEmbedFallback && okruVideoId);
   const isHtml5Video =
-    parsedSource.kind === 'mp4' || parsedSource.kind === 'hls' || isOkRu;
-  const isEmbedFrame = parsedSource.kind === 'gdrive' || parsedSource.kind === 'iframe';
+    (parsedSource.kind === 'mp4' || parsedSource.kind === 'hls' || isOkRu) && !isOkRuEmbedActive;
+  const isEmbedFrame = parsedSource.kind === 'gdrive' || parsedSource.kind === 'iframe' || isOkRuEmbedActive;
   const hasRealMedia = isHtml5Video || isEmbedFrame;
 
   const fallbackDurationSeconds =
@@ -282,10 +289,10 @@ export function PlayerView({
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
 
-  // Resolve OK.ru video links via Cloudflare Pages Function (/api/okru-stream)
+  // Resolve OK.ru video links via Cloudflare Pages Function / Express (/api/okru-stream)
   useEffect(() => {
-    if (!isOkRu || !parsedSource.url) {
-      setOkruStream(null);
+    if (!isOkRu || !parsedSource.url || useOkruEmbedFallback) {
+      if (!isOkRu || !parsedSource.url) setOkruStream(null);
       setOkruLoading(false);
       return;
     }
@@ -338,7 +345,7 @@ export function PlayerView({
     return () => {
       controller.abort();
     };
-  }, [isOkRu, parsedSource.url, okruRetryNonce]);
+  }, [isOkRu, parsedSource.url, okruRetryNonce, useOkruEmbedFallback]);
 
   // Compute the concrete playback URL + kind for HTML5 <video> / hls.js
   const effectiveMedia = useMemo((): { kind: 'hls' | 'mp4' | 'none'; url: string } => {
@@ -572,6 +579,7 @@ export function PlayerView({
     setCurrentTime(0);
     setActiveServer(1);
     setStreamError(null);
+    setUseOkruEmbedFallback(false);
     setIsPlaying(true);
     onUpdateProgress(anime.id, epNum, 0, durationSeconds, audioTrack, false);
     const epIdx = anime.episodes.findIndex((e) => e.number === epNum);
@@ -997,8 +1005,16 @@ export function PlayerView({
               >
                 {isEmbedFrame ? (
                   <iframe
-                    key={`${parsedSource.kind}-${parsedSource.url}`}
-                    src={parsedSource.url}
+                    key={
+                      isOkRuEmbedActive && okruVideoId
+                        ? `okru-embed-${okruVideoId}`
+                        : `${parsedSource.kind}-${parsedSource.url}`
+                    }
+                    src={
+                      isOkRuEmbedActive && okruVideoId
+                        ? `https://ok.ru/videoembed/${okruVideoId}?autoplay=1`
+                        : parsedSource.url
+                    }
                     title={`${anime.title} Episode ${currentEpNum}`}
                     className="h-full w-full border-0 bg-black"
                     allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
@@ -1160,11 +1176,26 @@ export function PlayerView({
                         <AlertTriangle className="mx-auto mb-1.5 h-5 w-5 text-rose-400" />
                         <p>{streamError}</p>
                         <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+                          {isOkRu && okruVideoId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setStreamError(null);
+                                setUseOkruEmbedFallback(true);
+                                setIsPlaying(true);
+                              }}
+                              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:opacity-90"
+                              style={{ backgroundColor: brand.accentHex }}
+                            >
+                              Play via Direct Embed
+                            </button>
+                          )}
                           {isOkRu && (
                             <button
                               type="button"
                               onClick={() => {
                                 setStreamError(null);
+                                setUseOkruEmbedFallback(false);
                                 setOkruRetryNonce((n) => n + 1);
                               }}
                               className="rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
@@ -1177,10 +1208,10 @@ export function PlayerView({
                               type="button"
                               onClick={() => {
                                 setStreamError(null);
+                                setUseOkruEmbedFallback(false);
                                 setActiveServer(2);
                               }}
-                              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
-                              style={{ backgroundColor: brand.accentHex }}
+                              className="rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
                             >
                               Switch to Server 2
                             </button>
@@ -1573,6 +1604,7 @@ export function PlayerView({
                     onClick={() => {
                       setActiveServer(1);
                       setStreamError(null);
+                      setUseOkruEmbedFallback(false);
                     }}
                     className={`rounded-lg border px-3 py-1 text-xs font-semibold transition-colors ${
                       activeServer === 1
@@ -1587,6 +1619,7 @@ export function PlayerView({
                     onClick={() => {
                       setActiveServer(2);
                       setStreamError(null);
+                      setUseOkruEmbedFallback(false);
                       if (!hasServer2) {
                         onNotify('Server 2 mirror not linked yet — using primary stream');
                       }

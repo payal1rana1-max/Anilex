@@ -513,6 +513,526 @@ async function createApp() {
     }
   });
 
+  // ---- OK.ru Stream Resolver & Signed Proxy (mirrors functions/api/okru-*.ts) ----
+  const ALLOWED_OKRU_HOSTS = ['ok.ru', 'okcdn.ru', 'mycdn.me', 'mail.ru'] as const;
+  const OKRU_TOKEN_TTL_SEC = 60 * 60 * 2;
+  const OKRU_MAX_REDIRECTS = 3;
+  const OKRU_FALLBACK_SIGNING_SECRET = 'anilex-default-stream-hmac-key-v1';
+  const OKRU_QUALITY_MAP: Record<string, { label: string; rank: number }> = {
+    full: { label: '1080p', rank: 1080 },
+    hd: { label: '720p', rank: 720 },
+    sd: { label: '480p', rank: 480 },
+    low: { label: '360p', rank: 360 },
+    lowest: { label: '240p', rank: 240 },
+  };
+
+  interface OkRuQualityEntry {
+    name?: string;
+    url?: string;
+  }
+
+  interface OkRuMetadataPayload {
+    videos?: OkRuQualityEntry[];
+    hlsManifestUrl?: string;
+    hlsMasterPlaylistUrl?: string;
+  }
+
+  function getOkRuSigningSecret(): string {
+    return (process.env.STREAM_SIGNING_SECRET || '').trim() || OKRU_FALLBACK_SIGNING_SECRET;
+  }
+
+  function isAllowedOkRuHost(rawUrl: string): URL | null {
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl.trim());
+    } catch {
+      return null;
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    if (parsed.username || parsed.password) return null;
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    if (!host || host === 'localhost' || host.endsWith('.local')) return null;
+    const allowed = ALLOWED_OKRU_HOSTS.some(
+      (domain) => host === domain || host.endsWith(`.${domain}`)
+    );
+    return allowed ? parsed : null;
+  }
+
+  function extractOkRuId(rawUrl: string): string | null {
+    const parsed = isAllowedOkRuHost(rawUrl);
+    if (!parsed) return null;
+    const host = parsed.hostname.toLowerCase();
+    if (host !== 'ok.ru' && !host.endsWith('.ok.ru')) return null;
+    const match = parsed.pathname.match(/^\/(?:video|videoembed)\/(\d{6,})/);
+    return match ? match[1] : null;
+  }
+
+  function isSameOriginExpress(req: Request): boolean {
+    const host = req.get('host');
+    if (!host) return true;
+    const reqOrigin = `${req.protocol}://${host}`;
+
+    const secFetchSite = req.get('sec-fetch-site')?.toLowerCase();
+    if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
+      return false;
+    }
+
+    const origin = req.get('origin');
+    if (origin && origin !== reqOrigin) {
+      return false;
+    }
+
+    const referer = req.get('referer');
+    if (!origin && referer) {
+      try {
+        if (new URL(referer).origin !== reqOrigin) {
+          return false;
+        }
+      } catch {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  function toBase64Url(buf: Buffer): string {
+    return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  function fromBase64Url(input: string): Buffer | null {
+    try {
+      const padded = input.replace(/-/g, '+').replace(/_/g, '/');
+      const padLen = (4 - (padded.length % 4)) % 4;
+      return Buffer.from(padded + '='.repeat(padLen), 'base64');
+    } catch {
+      return null;
+    }
+  }
+
+  function signOkRuToken(
+    targetUrl: string,
+    secret: string,
+    ttlSeconds = OKRU_TOKEN_TTL_SEC
+  ): string {
+    const payload = JSON.stringify({
+      u: targetUrl,
+      exp: Math.floor(Date.now() / 1000) + ttlSeconds,
+    });
+    const payloadB64 = toBase64Url(Buffer.from(payload, 'utf8'));
+    const sigBuf = crypto.createHmac('sha256', secret).update(payloadB64).digest();
+    return `${payloadB64}.${toBase64Url(sigBuf)}`;
+  }
+
+  function verifyOkRuToken(token: string, secret: string): URL | null {
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [payloadB64, sigB64] = parts;
+    if (!payloadB64 || !sigB64) return null;
+
+    const providedSig = fromBase64Url(sigB64);
+    if (!providedSig) return null;
+
+    const expectedSig = crypto.createHmac('sha256', secret).update(payloadB64).digest();
+    if (providedSig.length !== expectedSig.length) return null;
+    if (!crypto.timingSafeEqual(providedSig, expectedSig)) return null;
+
+    const payloadBytes = fromBase64Url(payloadB64);
+    if (!payloadBytes) return null;
+
+    let parsedPayload: { u?: unknown; exp?: unknown };
+    try {
+      parsedPayload = JSON.parse(payloadBytes.toString('utf8')) as {
+        u?: unknown;
+        exp?: unknown;
+      };
+    } catch {
+      return null;
+    }
+
+    if (typeof parsedPayload.u !== 'string' || typeof parsedPayload.exp !== 'number') {
+      return null;
+    }
+    if (parsedPayload.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+
+    return isAllowedOkRuHost(parsedPayload.u);
+  }
+
+  function decodeHtmlEntities(input: string): string {
+    return input
+      .replace(/&quot;/g, '"')
+      .replace(/&#34;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+  }
+
+  function parseOkRuMetadata(html: string): OkRuMetadataPayload | null {
+    const optionsMatch = html.match(/data-options="([^"]+)"/i);
+    if (!optionsMatch) return null;
+
+    let optionsObj: { flashvars?: { metadata?: string | OkRuMetadataPayload } };
+    try {
+      optionsObj = JSON.parse(decodeHtmlEntities(optionsMatch[1])) as {
+        flashvars?: { metadata?: string | OkRuMetadataPayload };
+      };
+    } catch {
+      return null;
+    }
+
+    const rawMeta = optionsObj?.flashvars?.metadata;
+    if (!rawMeta) return null;
+
+    if (typeof rawMeta === 'string') {
+      try {
+        return JSON.parse(rawMeta) as OkRuMetadataPayload;
+      } catch {
+        return null;
+      }
+    }
+    return rawMeta;
+  }
+
+  async function fetchOkRuPageHtml(
+    videoId: string,
+    signal: AbortSignal
+  ): Promise<string | null> {
+    const candidates = [
+      `https://ok.ru/videoembed/${videoId}`,
+      `https://ok.ru/video/${videoId}`,
+    ];
+
+    for (const target of candidates) {
+      let currentUrl = isAllowedOkRuHost(target);
+      if (!currentUrl) continue;
+
+      for (let hop = 0; hop <= OKRU_MAX_REDIRECTS; hop += 1) {
+        const upstream = await fetch(currentUrl.toString(), {
+          method: 'GET',
+          redirect: 'manual',
+          signal,
+          headers: {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+            Referer: 'https://ok.ru/',
+            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          },
+        });
+
+        if (upstream.status >= 300 && upstream.status < 400) {
+          const location = upstream.headers.get('location');
+          await upstream.body?.cancel().catch(() => {});
+          if (!location || hop === OKRU_MAX_REDIRECTS) break;
+          const nextUrl = isAllowedOkRuHost(new URL(location, currentUrl).toString());
+          if (!nextUrl) break;
+          currentUrl = nextUrl;
+          continue;
+        }
+
+        if (!upstream.ok) {
+          await upstream.body?.cancel().catch(() => {});
+          break;
+        }
+        const html = await upstream.text();
+        if (html.includes('data-options=')) {
+          return html;
+        }
+        break;
+      }
+    }
+
+    return null;
+  }
+
+  function rewriteOkRuHlsManifest(
+    manifestText: string,
+    baseUrl: URL,
+    secret: string
+  ): string {
+    const lines = manifestText.split(/\r?\n/);
+    const output: string[] = [];
+
+    const signResolved = (rawRef: string): string | null => {
+      try {
+        const resolved = new URL(rawRef.trim(), baseUrl);
+        const allowed = isAllowedOkRuHost(resolved.toString());
+        if (!allowed) return null;
+        const token = signOkRuToken(allowed.toString(), secret);
+        return `/api/okru-proxy?st=${encodeURIComponent(token)}`;
+      } catch {
+        return null;
+      }
+    };
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        output.push(line);
+        continue;
+      }
+      if (trimmed.startsWith('#')) {
+        const uriMatch = line.match(/URI="([^"]+)"/i);
+        if (uriMatch) {
+          const proxied = signResolved(uriMatch[1]);
+          output.push(proxied ? line.replace(uriMatch[1], proxied) : line);
+        } else {
+          output.push(line);
+        }
+        continue;
+      }
+      const proxied = signResolved(trimmed);
+      output.push(proxied || '# disallowed-host-skipped');
+    }
+
+    return output.join('\n');
+  }
+
+  app.get('/api/okru-stream', async (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
+    if (!isSameOriginExpress(req)) {
+      res.status(403).json({ error: 'Cross-origin requests are not allowed.' });
+      return;
+    }
+
+    const rawVideoUrl = typeof req.query.url === 'string' ? req.query.url.trim() : '';
+    if (!rawVideoUrl || rawVideoUrl.length > 1024) {
+      res.status(400).json({ error: 'A valid OK.ru video URL is required.' });
+      return;
+    }
+
+    const videoId = extractOkRuId(rawVideoUrl);
+    if (!videoId) {
+      res.status(400).json({ error: 'Only valid ok.ru/video/ URLs are allowed.' });
+      return;
+    }
+
+    const signingSecret = getOkRuSigningSecret();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15_000);
+    res.on('close', () => {
+      if (!res.writableEnded) controller.abort();
+    });
+
+    let html: string | null = null;
+    try {
+      html = await fetchOkRuPageHtml(videoId, controller.signal);
+    } catch {
+      clearTimeout(timer);
+      if (!res.headersSent) {
+        res.status(502).json({ error: 'Unable to reach OK.ru to resolve stream metadata.' });
+      }
+      return;
+    }
+    clearTimeout(timer);
+
+    if (!html) {
+      res.status(502).json({ error: 'Could not read OK.ru video metadata.' });
+      return;
+    }
+
+    const metadata = parseOkRuMetadata(html);
+    if (!metadata) {
+      res.status(404).json({ error: 'No playable video metadata found for this OK.ru link.' });
+      return;
+    }
+
+    const seenLabels = new Set<string>();
+    const qualities: { quality: string; label: string; rank: number; url: string }[] = [];
+
+    for (const item of Array.isArray(metadata.videos) ? metadata.videos : []) {
+      const key = (item.name || '').toLowerCase();
+      const mapped = OKRU_QUALITY_MAP[key];
+      if (!mapped || !item.url) continue;
+      const safeCdnUrl = isAllowedOkRuHost(item.url);
+      if (!safeCdnUrl || seenLabels.has(mapped.label)) continue;
+      seenLabels.add(mapped.label);
+      const token = signOkRuToken(safeCdnUrl.toString(), signingSecret);
+      qualities.push({
+        quality: mapped.label,
+        label: mapped.label,
+        rank: mapped.rank,
+        url: `/api/okru-proxy?st=${encodeURIComponent(token)}`,
+      });
+    }
+
+    qualities.sort((a, b) => b.rank - a.rank);
+
+    let hlsUrl: string | null = null;
+    const rawHls = metadata.hlsManifestUrl || metadata.hlsMasterPlaylistUrl;
+    if (rawHls) {
+      const safeHlsUrl = isAllowedOkRuHost(rawHls);
+      if (safeHlsUrl) {
+        const hlsToken = signOkRuToken(safeHlsUrl.toString(), signingSecret);
+        hlsUrl = `/api/okru-proxy?st=${encodeURIComponent(hlsToken)}`;
+      }
+    }
+
+    if (!hlsUrl && qualities.length === 0) {
+      res.status(404).json({ error: 'No allowed CDN streams returned by OK.ru.' });
+      return;
+    }
+
+    res.json({
+      ok: true,
+      videoId,
+      hlsUrl,
+      qualities: qualities.map(({ quality, label, url }) => ({ quality, label, url })),
+    });
+  });
+
+  app.get('/api/okru-proxy', async (req: Request, res: Response) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
+    if (!isSameOriginExpress(req)) {
+      res.status(403).json({ error: 'Cross-origin requests are not allowed.' });
+      return;
+    }
+
+    const token = typeof req.query.st === 'string' ? req.query.st.trim() : '';
+    if (!token) {
+      res.status(400).json({ error: 'Missing stream token.' });
+      return;
+    }
+
+    const signingSecret = getOkRuSigningSecret();
+    const targetUrl = verifyOkRuToken(token, signingSecret);
+    if (!targetUrl) {
+      res.status(403).json({ error: 'Invalid, expired, or disallowed stream token.' });
+      return;
+    }
+
+    const upstreamHeaders = new Headers({
+      Referer: 'https://ok.ru/',
+      Origin: 'https://ok.ru',
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      Accept: '*/*',
+    });
+    const rangeHeader = req.get('range');
+    if (rangeHeader) {
+      upstreamHeaders.set('Range', rangeHeader);
+    }
+
+    const controller = new AbortController();
+    const connectTimer = setTimeout(() => controller.abort(), 30_000);
+    let activeStream: Readable | null = null;
+    res.on('close', () => {
+      if (!res.writableEnded) {
+        controller.abort();
+        activeStream?.destroy();
+      }
+    });
+
+    let currentUrl = targetUrl;
+    let upstream: globalThis.Response | null = null;
+
+    try {
+      for (let hop = 0; hop <= OKRU_MAX_REDIRECTS; hop += 1) {
+        upstream = await fetch(currentUrl.toString(), {
+          method: 'GET',
+          redirect: 'manual',
+          signal: controller.signal,
+          headers: upstreamHeaders,
+        });
+
+        if (upstream.status >= 300 && upstream.status < 400) {
+          const location = upstream.headers.get('location');
+          await upstream.body?.cancel().catch(() => {});
+          if (!location || hop === OKRU_MAX_REDIRECTS) {
+            clearTimeout(connectTimer);
+            res.status(502).json({ error: 'Too many redirects from media CDN.' });
+            return;
+          }
+          const nextUrl = isAllowedOkRuHost(new URL(location, currentUrl).toString());
+          if (!nextUrl) {
+            clearTimeout(connectTimer);
+            res.status(403).json({ error: 'Redirect to disallowed media host blocked.' });
+            return;
+          }
+          currentUrl = nextUrl;
+          continue;
+        }
+        break;
+      }
+    } catch {
+      clearTimeout(connectTimer);
+      if (!res.headersSent) {
+        res.status(502).json({ error: 'Failed to reach upstream media CDN.' });
+      }
+      return;
+    }
+
+    clearTimeout(connectTimer);
+
+    if (!upstream) {
+      res.status(502).json({ error: 'No upstream response received.' });
+      return;
+    }
+
+    const contentType = (upstream.headers.get('content-type') || '').toLowerCase();
+    const isPlaylist =
+      currentUrl.pathname.toLowerCase().endsWith('.m3u8') ||
+      contentType.includes('mpegurl') ||
+      contentType.includes('x-mpegurl');
+
+    if (isPlaylist) {
+      if (!upstream.ok) {
+        await upstream.body?.cancel().catch(() => {});
+        res.status(upstream.status).json({
+          error: `Upstream playlist returned HTTP ${upstream.status}.`,
+        });
+        return;
+      }
+      const manifestText = await upstream.text();
+      const rewritten = rewriteOkRuHlsManifest(manifestText, currentUrl, signingSecret);
+      res.setHeader('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(200).send(rewritten);
+      return;
+    }
+
+    const passThrough = [
+      'content-type',
+      'content-length',
+      'content-range',
+      'accept-ranges',
+      'etag',
+    ];
+    for (const name of passThrough) {
+      const value = upstream.headers.get(name);
+      if (value) res.setHeader(name, value);
+    }
+    if (!upstream.headers.get('accept-ranges')) {
+      res.setHeader('Accept-Ranges', 'bytes');
+    }
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.status(upstream.status); // Preserves 206 Partial Content for range requests
+
+    if (!upstream.body) {
+      res.end();
+      return;
+    }
+
+    const nodeStream = Readable.fromWeb(
+      upstream.body as unknown as import('node:stream/web').ReadableStream
+    );
+    activeStream = nodeStream;
+    nodeStream.on('error', () => {
+      if (!res.headersSent) {
+        res.status(502).json({ error: 'Stream interrupted while proxying media.' });
+      } else {
+        res.destroy();
+      }
+    });
+    nodeStream.pipe(res);
+  });
+
   // Return 404 for unknown API paths instead of falling through to SPA HTML
   app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({ error: 'Not found' });

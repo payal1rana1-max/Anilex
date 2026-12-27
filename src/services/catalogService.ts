@@ -3,6 +3,20 @@ import { audioLabelToTrack, audioTrackToLabel, normalizeVideoUrl, sanitizeHttpUr
 
 const CATALOG_CACHE_KEY = 'anilex_catalog_cache_v1';
 const CATALOG_CACHE_TTL_MS = 1000 * 60 * 5; // 5 minutes
+const SUPABASE_OVERRIDE_KEY = 'anilex_supabase_override_v1';
+
+export interface SupabaseRuntimeConfig {
+  url: string;
+  anonKey: string;
+}
+
+export interface SupabaseConnectionTestResult {
+  ok: boolean;
+  statusLabel: string;
+  detail: string;
+  titleCount?: number;
+  episodeCount?: number;
+}
 
 export interface SupabaseAnimeTitleRow {
   id: string;
@@ -69,13 +83,75 @@ export interface SupabaseEnvStatus {
   missingUrl: boolean;
   missingAnonKey: boolean;
   invalidUrl: boolean;
+  source: 'env' | 'override' | 'none';
   shortLabel: string;
   message: string;
 }
 
+export function getSupabaseRuntimeOverride(): SupabaseRuntimeConfig | null {
+  try {
+    const raw = localStorage.getItem(SUPABASE_OVERRIDE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SupabaseRuntimeConfig>;
+    const url = typeof parsed.url === 'string' ? parsed.url.trim() : '';
+    const anonKey = typeof parsed.anonKey === 'string' ? parsed.anonKey.trim() : '';
+    if (!url && !anonKey) return null;
+    return { url, anonKey };
+  } catch {
+    return null;
+  }
+}
+
+export function saveSupabaseRuntimeConfig(url: string, anonKey: string): void {
+  const cleanUrl = url.trim().replace(/\/+$/, '');
+  const cleanKey = anonKey.trim();
+  if (!cleanUrl || !cleanKey) {
+    throw new Error('Both Supabase Project URL and Publishable/Anon Key are required.');
+  }
+  const safeUrl = sanitizeHttpUrl(cleanUrl);
+  if (!safeUrl) {
+    throw new Error('Supabase URL must be a valid https:// URL (e.g. https://your-project.supabase.co).');
+  }
+  const payload: SupabaseRuntimeConfig = {
+    url: safeUrl.replace(/\/+$/, ''),
+    anonKey: cleanKey,
+  };
+  localStorage.setItem(SUPABASE_OVERRIDE_KEY, JSON.stringify(payload));
+  clearCatalogCache();
+}
+
+export function clearSupabaseRuntimeConfig(): void {
+  try {
+    localStorage.removeItem(SUPABASE_OVERRIDE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  clearCatalogCache();
+}
+
+function resolveRawSupabaseConfig(): {
+  rawUrl: string;
+  anonKey: string;
+  source: 'env' | 'override' | 'none';
+} {
+  const envUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
+  const envKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  const override = getSupabaseRuntimeOverride();
+
+  const rawUrl = envUrl || override?.url || '';
+  const anonKey = envKey || override?.anonKey || '';
+
+  if (envUrl && envKey) {
+    return { rawUrl, anonKey, source: 'env' };
+  }
+  if (override && (override.url || override.anonKey)) {
+    return { rawUrl, anonKey, source: 'override' };
+  }
+  return { rawUrl, anonKey, source: envUrl || envKey ? 'env' : 'none' };
+}
+
 export function getSupabaseEnvStatus(): SupabaseEnvStatus {
-  const rawUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim();
-  const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  const { rawUrl, anonKey, source } = resolveRawSupabaseConfig();
   const missingUrl = !rawUrl;
   const missingAnonKey = !anonKey;
 
@@ -85,9 +161,10 @@ export function getSupabaseEnvStatus(): SupabaseEnvStatus {
       missingUrl: true,
       missingAnonKey: true,
       invalidUrl: false,
+      source: 'none',
       shortLabel: 'Local Cache Only',
       message:
-        'Missing both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. Add them to your environment (on Cloudflare Pages, rebuild/redeploy after adding VITE_* build variables).',
+        'Missing both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. Configure them in your environment or use Supabase Cloud Setup below.',
     };
   }
   if (missingUrl) {
@@ -96,9 +173,10 @@ export function getSupabaseEnvStatus(): SupabaseEnvStatus {
       missingUrl: true,
       missingAnonKey: false,
       invalidUrl: false,
+      source,
       shortLabel: 'Missing VITE_SUPABASE_URL',
       message:
-        'VITE_SUPABASE_URL is missing (VITE_SUPABASE_ANON_KEY is present). Add VITE_SUPABASE_URL and rebuild/redeploy to enable Supabase sync.',
+        'VITE_SUPABASE_URL is missing (key is present). Add your Supabase URL below or in environment variables to enable sync.',
     };
   }
   if (missingAnonKey) {
@@ -107,9 +185,10 @@ export function getSupabaseEnvStatus(): SupabaseEnvStatus {
       missingUrl: false,
       missingAnonKey: true,
       invalidUrl: false,
+      source,
       shortLabel: 'Missing VITE_SUPABASE_ANON_KEY',
       message:
-        'VITE_SUPABASE_ANON_KEY is missing (VITE_SUPABASE_URL is present). Add VITE_SUPABASE_ANON_KEY and rebuild/redeploy to enable Supabase sync.',
+        'VITE_SUPABASE_ANON_KEY is missing (URL is present). Add your Publishable/Anon key below or in environment variables to enable sync.',
     };
   }
 
@@ -120,9 +199,10 @@ export function getSupabaseEnvStatus(): SupabaseEnvStatus {
       missingUrl: false,
       missingAnonKey: false,
       invalidUrl: true,
-      shortLabel: 'Invalid VITE_SUPABASE_URL',
+      source,
+      shortLabel: 'Invalid Supabase URL',
       message:
-        'VITE_SUPABASE_URL must be a valid https:// URL (e.g. https://your-project.supabase.co).',
+        'Supabase URL must be a valid https:// URL (e.g. https://your-project.supabase.co).',
     };
   }
 
@@ -131,17 +211,20 @@ export function getSupabaseEnvStatus(): SupabaseEnvStatus {
     missingUrl: false,
     missingAnonKey: false,
     invalidUrl: false,
-    shortLabel: 'Supabase + Local Cache',
+    source,
+    shortLabel: source === 'override' ? 'Supabase (In-App Config)' : 'Supabase + Local Cache',
     message:
-      'Reads published anime_titles & anime_episodes directly from Supabase and refreshes local cache live after edits.',
+      source === 'override'
+        ? 'Connected using runtime keys saved in Admin Studio. Reads published anime_titles & anime_episodes directly from Supabase.'
+        : 'Reads published anime_titles & anime_episodes directly from Supabase and refreshes local cache live after edits.',
   };
 }
 
 function getSupabaseConfig(): { url: string; anonKey: string } | null {
   const status = getSupabaseEnvStatus();
   if (!status.configured) return null;
-  const safeUrl = sanitizeHttpUrl((import.meta.env.VITE_SUPABASE_URL || '').trim());
-  const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  const { rawUrl, anonKey } = resolveRawSupabaseConfig();
+  const safeUrl = sanitizeHttpUrl(rawUrl);
   if (!safeUrl || !anonKey) return null;
 
   return {
@@ -191,12 +274,120 @@ export function groupEpisodesBySeasonAndAudio(episodes: Episode[]): SeasonEpisod
 }
 
 function supabaseHeaders(anonKey: string, extra?: Record<string, string>): Record<string, string> {
-  return {
+  const headers: Record<string, string> = {
     apikey: anonKey,
-    Authorization: `Bearer ${anonKey}`,
     'Content-Type': 'application/json',
     ...extra,
   };
+  // Legacy anon JWTs start with "eyJ"; new sb_publishable_ keys must NOT be sent as Bearer JWT!
+  if (anonKey.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${anonKey}`;
+  }
+  return headers;
+}
+
+function parseContentRangeCount(headerValue: string | null): number | undefined {
+  if (!headerValue) return undefined;
+  const parts = headerValue.split('/');
+  if (parts.length !== 2) return undefined;
+  const total = Number(parts[1]);
+  return Number.isFinite(total) && total >= 0 ? total : undefined;
+}
+
+async function diagnoseTableResponse(
+  res: Response,
+  tableName: string
+): Promise<string | null> {
+  if (res.ok) return null;
+  let bodyText = '';
+  try {
+    bodyText = await res.text();
+  } catch {
+    bodyText = '';
+  }
+  const lower = bodyText.toLowerCase();
+  if (
+    res.status === 404 ||
+    lower.includes('pgrst205') ||
+    lower.includes('does not exist') ||
+    lower.includes('could not find the table')
+  ) {
+    return `Table ${tableName} missing — run SQL schema`;
+  }
+  if (res.status === 401 || res.status === 403) {
+    return `HTTP ${res.status} — check RLS policy or key`;
+  }
+  return `HTTP ${res.status} querying ${tableName}${bodyText ? `: ${bodyText.slice(0, 120)}` : ''}`;
+}
+
+export async function testSupabaseConnection(): Promise<SupabaseConnectionTestResult> {
+  const status = getSupabaseEnvStatus();
+  const config = getSupabaseConfig();
+  if (!status.configured || !config) {
+    return {
+      ok: false,
+      statusLabel: status.shortLabel,
+      detail: status.message,
+    };
+  }
+
+  try {
+    const [titlesRes, episodesRes] = await Promise.all([
+      fetch(`${config.url}/rest/v1/anime_titles?select=id&limit=1`, {
+        method: 'GET',
+        headers: supabaseHeaders(config.anonKey, { Prefer: 'count=exact' }),
+      }),
+      fetch(`${config.url}/rest/v1/anime_episodes?select=id&limit=1`, {
+        method: 'GET',
+        headers: supabaseHeaders(config.anonKey, { Prefer: 'count=exact' }),
+      }),
+    ]);
+
+    const titlesErr = await diagnoseTableResponse(titlesRes, 'anime_titles');
+    if (titlesErr) {
+      return {
+        ok: false,
+        statusLabel: titlesRes.status === 404 ? 'Schema Missing' : `HTTP ${titlesRes.status}`,
+        detail: titlesErr,
+      };
+    }
+
+    const episodesErr = await diagnoseTableResponse(episodesRes, 'anime_episodes');
+    if (episodesErr) {
+      return {
+        ok: false,
+        statusLabel: episodesRes.status === 404 ? 'Schema Missing' : `HTTP ${episodesRes.status}`,
+        detail: episodesErr,
+      };
+    }
+
+    const titleCount = parseContentRangeCount(titlesRes.headers.get('content-range'));
+    const episodeCount = parseContentRangeCount(episodesRes.headers.get('content-range'));
+
+    const detail =
+      typeof titleCount === 'number' && typeof episodeCount === 'number'
+        ? `Connected! ${titleCount} title${titleCount === 1 ? '' : 's'} · ${episodeCount} episode${episodeCount === 1 ? '' : 's'} in Supabase`
+        : typeof titleCount === 'number'
+        ? `Connected! ${titleCount} title${titleCount === 1 ? '' : 's'} synced`
+        : 'Connected! anime_titles & anime_episodes are reachable.';
+
+    return {
+      ok: true,
+      statusLabel: 'Connected',
+      detail,
+      titleCount,
+      episodeCount,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      statusLabel: 'Connection Failed',
+      detail:
+        err instanceof Error
+          ? `Could not reach Supabase: ${err.message}`
+          : 'Network error while reaching Supabase.',
+    };
+  }
 }
 
 function normalizeFormat(raw?: string | null): AnimeFormat {

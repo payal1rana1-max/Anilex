@@ -9,8 +9,13 @@ export interface PagesContext<Env = OkRuPagesEnv> {
 
 export const ALLOWED_OKRU_HOSTS = ['ok.ru', 'okcdn.ru', 'mycdn.me', 'mail.ru'] as const;
 export const DEFAULT_TOKEN_TTL_SEC = 60 * 60 * 2; // 2 hours
+const DEFAULT_FALLBACK_SIGNING_SECRET = 'anilex-default-stream-hmac-key-v1';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+
+export function getSigningSecret(env?: OkRuPagesEnv): string {
+  return (env?.STREAM_SIGNING_SECRET || '').trim() || DEFAULT_FALLBACK_SIGNING_SECRET;
+}
 
 export function isAllowedOkRuHost(rawUrl: string): URL | null {
   let parsed: URL;

@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   CloudDownload,
+  CloudUpload,
   Database,
   Download,
   Eye,
@@ -19,6 +23,7 @@ import {
   Trash2,
   Upload,
   X,
+  XCircle,
   Zap,
 } from 'lucide-react';
 import {
@@ -30,11 +35,16 @@ import {
 } from '../services/adminAuth';
 import { fetchFromAniList } from '../services/anilist';
 import {
+  clearSupabaseRuntimeConfig,
   deleteAnimeTitleFromSupabase,
   deleteEpisodeFromSupabase,
   getSupabaseEnvStatus,
+  getSupabaseRuntimeOverride,
+  saveSupabaseRuntimeConfig,
+  testSupabaseConnection,
   upsertAnimeTitleToSupabase,
   upsertEpisodesToSupabase,
+  type SupabaseConnectionTestResult,
 } from '../services/catalogService';
 import {
   audioTrackToLabel,
@@ -160,8 +170,20 @@ export function AdminStudioModal({
   const [syncingSupabase, setSyncingSupabase] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
   const [syncError, setSyncError] = useState('');
+  const [configNonce, setConfigNonce] = useState(0);
+  const [supabasePanelOpen, setSupabasePanelOpen] = useState(() => !getSupabaseEnvStatus().configured);
+  const [sbUrlInput, setSbUrlInput] = useState(() => getSupabaseRuntimeOverride()?.url || '');
+  const [sbKeyInput, setSbKeyInput] = useState(() => getSupabaseRuntimeOverride()?.anonKey || '');
+  const [showSbKey, setShowSbKey] = useState(false);
+  const [testingSupabase, setTestingSupabase] = useState(false);
+  const [pushingCatalog, setPushingCatalog] = useState(false);
+  const [sbTestResult, setSbTestResult] = useState<SupabaseConnectionTestResult | null>(null);
+  const [sbPushMessage, setSbPushMessage] = useState('');
+  const [sbPushError, setSbPushError] = useState('');
   const supabaseEnvStatus = getSupabaseEnvStatus();
+  const hasSavedOverride = Boolean(getSupabaseRuntimeOverride());
   const supabaseReady = supabaseEnvStatus.configured;
+  void configNonce;
 
   useEffect(() => {
     if (!open) return;
@@ -539,6 +561,106 @@ export function AdminStudioModal({
       setSyncError(err instanceof Error ? err.message : 'Supabase refresh failed.');
     } finally {
       setSyncingSupabase(false);
+    }
+  };
+
+  const handleSaveAndTestSupabase = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSyncError('');
+    setSyncMessage('');
+    setSbPushError('');
+    setSbPushMessage('');
+    setSbTestResult(null);
+
+    try {
+      if (sbUrlInput.trim() || sbKeyInput.trim()) {
+        saveSupabaseRuntimeConfig(sbUrlInput, sbKeyInput);
+        setConfigNonce((n) => n + 1);
+      }
+    } catch (err) {
+      setSbTestResult({
+        ok: false,
+        statusLabel: 'Invalid Input',
+        detail: err instanceof Error ? err.message : 'Invalid Supabase URL or key.',
+      });
+      return;
+    }
+
+    setTestingSupabase(true);
+    try {
+      const result = await testSupabaseConnection();
+      setSbTestResult(result);
+      if (result.ok) {
+        onNotify(result.detail);
+        try {
+          await onRefreshSupabase();
+        } catch {
+          // Keep live test success visible even if catalog refresh hits an unrelated edge case
+        }
+      }
+    } finally {
+      setTestingSupabase(false);
+    }
+  };
+
+  const handleClearSupabaseOverride = () => {
+    clearSupabaseRuntimeConfig();
+    setSbUrlInput('');
+    setSbKeyInput('');
+    setSbTestResult(null);
+    setSbPushMessage('');
+    setSbPushError('');
+    setConfigNonce((n) => n + 1);
+    onNotify('Cleared saved in-app Supabase keys');
+  };
+
+  const handlePushCatalogToCloud = async () => {
+    setSbPushError('');
+    setSbPushMessage('');
+    if (!getSupabaseEnvStatus().configured) {
+      setSbPushError('Configure and save your Supabase URL & key first.');
+      return;
+    }
+    if (catalog.length === 0) {
+      setSbPushError('Local catalog is empty — nothing to push.');
+      return;
+    }
+
+    setPushingCatalog(true);
+    let pushedTitles = 0;
+    let pushedEpisodes = 0;
+    const failures: string[] = [];
+
+    try {
+      for (const anime of catalog) {
+        try {
+          const synced = await upsertAnimeTitleToSupabase(anime);
+          if (synced) pushedTitles += 1;
+          const episodesWithUrls = anime.episodes.filter((ep) => Boolean(ep.videoUrl?.trim()));
+          if (episodesWithUrls.length > 0) {
+            const epRes = await upsertEpisodesToSupabase(anime.id, episodesWithUrls);
+            if (epRes.syncedToSupabase) {
+              pushedEpisodes += epRes.upserted;
+            }
+          }
+        } catch (err) {
+          failures.push(
+            `${anime.title}: ${err instanceof Error ? err.message : 'sync failed'}`
+          );
+        }
+      }
+
+      if (failures.length > 0) {
+        setSbPushError(
+          `Pushed ${pushedTitles} title(s) & ${pushedEpisodes} episode(s), with ${failures.length} error(s): ${failures[0]}`
+        );
+      } else {
+        const msg = `Pushed ${pushedTitles} title${pushedTitles === 1 ? '' : 's'} and ${pushedEpisodes} episode${pushedEpisodes === 1 ? '' : 's'} to Supabase!`;
+        setSbPushMessage(msg);
+        onNotify(msg);
+      }
+    } finally {
+      setPushingCatalog(false);
     }
   };
 
@@ -1309,6 +1431,168 @@ export function AdminStudioModal({
                       <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-300">
                         {syncMessage}
                       </p>
+                    )}
+                  </div>
+
+                  {/* Collapsible Supabase Cloud Setup & Test Panel */}
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-white/[0.08] dark:bg-[#141726]">
+                    <button
+                      type="button"
+                      onClick={() => setSupabasePanelOpen((openNow) => !openNow)}
+                      className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors hover:bg-slate-100/80 dark:hover:bg-white/[0.03]"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Database className="h-4 w-4 text-violet-500" />
+                        <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                          Supabase Cloud Setup &amp; Test
+                        </span>
+                        {supabaseEnvStatus.source === 'override' && (
+                          <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-600 dark:text-violet-300">
+                            In-App Keys Active
+                          </span>
+                        )}
+                        {supabaseEnvStatus.source === 'env' && supabaseReady && (
+                          <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
+                            Env Vars Active
+                          </span>
+                        )}
+                      </div>
+                      {supabasePanelOpen ? (
+                        <ChevronUp className="h-4 w-4 text-slate-400" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4 text-slate-400" />
+                      )}
+                    </button>
+
+                    {supabasePanelOpen && (
+                      <form
+                        onSubmit={handleSaveAndTestSupabase}
+                        className="space-y-3 border-t border-slate-200 px-4 py-4 dark:border-white/[0.08]"
+                      >
+                        <p className="text-[11px] leading-relaxed text-slate-600 dark:text-zinc-400">
+                          Supports both new <span className="font-mono font-semibold">sb_publishable_...</span> keys and legacy <span className="font-mono font-semibold">eyJ...</span> anon JWTs. Saved keys stay in this browser and act as a runtime fallback when <span className="font-mono">VITE_SUPABASE_*</span> env vars are unset.
+                        </p>
+
+                        <div>
+                          <label className="text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                            Supabase Project URL
+                          </label>
+                          <input
+                            type="url"
+                            value={sbUrlInput}
+                            onChange={(e) => setSbUrlInput(e.target.value)}
+                            placeholder="https://your-project.supabase.co"
+                            className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                            Publishable / Anon Key
+                          </label>
+                          <div className="relative mt-1">
+                            <input
+                              type={showSbKey ? 'text' : 'password'}
+                              value={sbKeyInput}
+                              onChange={(e) => setSbKeyInput(e.target.value)}
+                              placeholder="sb_publishable_... or eyJ..."
+                              className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-3 pr-9 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none dark:border-white/10 dark:bg-[#06070d] dark:text-white dark:placeholder:text-zinc-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowSbKey((v) => !v)}
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:text-zinc-500 dark:hover:text-zinc-200"
+                              aria-label={showSbKey ? 'Hide Supabase key' : 'Show Supabase key'}
+                            >
+                              {showSbKey ? (
+                                <EyeOff className="h-3.5 w-3.5" />
+                              ) : (
+                                <Eye className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          <button
+                            type="submit"
+                            disabled={testingSupabase}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-violet-600 px-3.5 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-60"
+                          >
+                            {testingSupabase ? (
+                              <>
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                Testing...
+                              </>
+                            ) : (
+                              <>
+                                <ShieldCheck className="h-3.5 w-3.5" />
+                                Save &amp; Test Connection
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={handlePushCatalogToCloud}
+                            disabled={pushingCatalog || !supabaseReady}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+                          >
+                            {pushingCatalog ? (
+                              <>
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                Pushing...
+                              </>
+                            ) : (
+                              <>
+                                <CloudUpload className="h-3.5 w-3.5" />
+                                Push Local Catalog to Cloud
+                              </>
+                            )}
+                          </button>
+
+                          {hasSavedOverride && (
+                            <button
+                              type="button"
+                              onClick={handleClearSupabaseOverride}
+                              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:bg-[#06070d] dark:text-zinc-300 dark:hover:bg-white/10"
+                            >
+                              Clear Saved Keys
+                            </button>
+                          )}
+                        </div>
+
+                        {sbTestResult && (
+                          <div
+                            className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs ${
+                              sbTestResult.ok
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+                                : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
+                            }`}
+                          >
+                            {sbTestResult.ok ? (
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                            ) : (
+                              <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                            )}
+                            <div>
+                              <span className="font-semibold">{sbTestResult.statusLabel}:</span>{' '}
+                              {sbTestResult.detail}
+                            </div>
+                          </div>
+                        )}
+
+                        {sbPushError && (
+                          <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                            {sbPushError}
+                          </p>
+                        )}
+                        {sbPushMessage && (
+                          <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+                            {sbPushMessage}
+                          </p>
+                        )}
+                      </form>
                     )}
                   </div>
 

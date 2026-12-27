@@ -1,4 +1,5 @@
 import {
+  getSigningSecret,
   isAllowedOkRuHost,
   isSameOriginRequest,
   jsonResponse,
@@ -62,13 +63,7 @@ export async function onRequestGet(context: PagesContext<OkRuPagesEnv>): Promise
     return jsonResponse({ error: 'Cross-origin requests are not allowed.' }, 403);
   }
 
-  const signingSecret = (env.STREAM_SIGNING_SECRET || '').trim();
-  if (!signingSecret) {
-    return jsonResponse(
-      { error: 'STREAM_SIGNING_SECRET is not configured on the server.' },
-      500
-    );
-  }
+  const signingSecret = getSigningSecret(env);
 
   const reqUrl = new URL(request.url);
   const token = (reqUrl.searchParams.get('st') || '').trim();
